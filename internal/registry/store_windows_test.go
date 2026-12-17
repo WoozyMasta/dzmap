@@ -6,6 +6,7 @@ package registry
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -48,5 +49,24 @@ func TestRepairOpenBlob(t *testing.T) {
 
 	if !store.Verified(&desc) {
 		t.Fatal("damaged blob was not replaced")
+	}
+}
+
+// TestRepairBlobRollback keeps the original file if the staged blob disappears.
+func TestRepairBlobRollback(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "blob")
+
+	if err := os.WriteFile(path, []byte("original"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := repairBlob(filepath.Join(dir, "missing"), path); err == nil {
+		t.Fatal("repair succeeded without a staged blob")
+	}
+
+	data, err := os.ReadFile(path)
+	if err != nil || string(data) != "original" {
+		t.Fatalf("restore blob: got %q, err %v", data, err)
 	}
 }

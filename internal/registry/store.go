@@ -120,7 +120,16 @@ func (l Store) Put(media string, expected *v1.Descriptor, write func(io.Writer) 
 		return desc, nil
 	}
 
-	return desc, replaceFile(f.Name(), path)
+	err = replaceFile(f.Name(), path)
+	if runtime.GOOS == "windows" && errors.Is(err, os.ErrPermission) {
+		if l.Verified(&desc) {
+			return desc, nil
+		}
+
+		err = repairBlob(f.Name(), path)
+	}
+
+	return desc, err
 }
 
 // Save writes a verified manifest or configuration without rewriting existing content.
@@ -198,6 +207,23 @@ func WriteJSON(path string, value any) error {
 	}
 
 	return replaceFile(f.Name(), path)
+}
+
+// repairBlob handles Windows allowing a damaged blob to move but denying replacement in place.
+// Never use this two-step repair for a live index.
+func repairBlob(src, dst string) error {
+	backup := src + ".old"
+	if err := os.Rename(dst, backup); err != nil {
+		return err
+	}
+
+	if err := replaceFile(src, dst); err != nil {
+		return errors.Join(err, replaceFile(backup, dst))
+	}
+
+	_ = os.Remove(backup)
+
+	return nil
 }
 
 // replaceFile allows Windows readers to release a file without unlinking
