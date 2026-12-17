@@ -138,56 +138,58 @@ The `vanilla` shortcut selects Chernarus, Livonia, Sakhal and Nasdara.
 Download sizes are approximate and include all available layers.
 Run `dzmap ls` for current sizes and layer availability.
 
-Map | ID | Area (km²) | Download (MiB)
---- | --- | ---: | ---:
-Alteria | `alteria` | 67.1 | 49.4
-Anastara | `anastara` | 104.9 | 20.0
-Antoria | `antoria` | 419.4 | 28.2
-Arsteinen | `arsteinen` | 235.9 | 29.7
-Avalon | `avalon` | 419.4 | 12.5
-Azalea | `azalea` | 419.4 | 17.4
-Banov | `banov` | 235.9 | 57.4
-Bitterroot | `bitterroot` | 151.0 | 61.9
-Channel | `channel` | 419.4 | 40.3
-Chernarus 2035 | `chernarus2035` | 419.4 | 36.3
-Chernarus | `chernarusplus` | 235.9 | 72.9
-Chiemsee | `chiemsee` | 104.9 | 42.9
-Deadfall | `deadfall` | 104.9 | 33.1
-Deer Isle | `deerisle` | 268.4 | 46.2
-Deer Isle Experimental | `deerisleexp` | 268.4 | 46.5
-Livonia | `enoch` | 163.8 | 65.1
-Esseker | `esseker` | 163.8 | 31.0
-Green County | `greencounty` | 104.9 | 54.1
-Hashima | `hashima` | 26.2 | 13.0
-Iztek | `iztek` | 67.1 | 27.5
-Lux | `lux` | 235.9 | 20.6
-Malvinas | `malvinas` | 151.0 | 4.0
-Melkart | `melkart` | 419.4 | 6.4
-Namalsk | `namalsk` | 163.8 | 29.0
-Nasdara | `nasdara` | 268.4 | 80.0
-NH Chernobyl | `nhchernobyl` | 419.4 | 31.0
-Novikostok | `novikostok` | 235.9 | 19.6
-Nukezzone | `nukezzone` | 235.9 | 30.6
-Nyheim | `nyheim` | 235.9 | 18.8
-Onforin | `onforin` | 604.0 | 28.2
-PNW | `pnw` | 104.9 | 45.1
-Pripyat | `pripyat` | 419.4 | 71.2
-Raman | `raman` | 1073.7 | 29.1
-Ros | `ros` | 419.4 | 16.5
-Rostow | `rostow` | 205.5 | 83.4
-Sahrani | `sahrani` | 419.4 | 18.2
-Sakhal | `sakhal` | 235.9 | 49.5
-Siberia | `siberia` | 197.3 | 22.9
-Stuart Island | `stuartisland` | 26.2 | 9.4
-Swans Island | `swansisland` | 4.2 | 2.0
-Takistan Plus | `takistanplus` | 163.8 | 31.1
-Utes | `utes` | 26.2 | 2.8
-Valning | `valning` | 104.9 | 32.6
-Varlind | `varlind` | 163.8 | 11.5
-Vela | `vela` | 104.9 | 14.1
-Vis Island | `visisland` | 419.4 | 20.2
-Yiprit | `yiprit` | 419.4 | 37.6
-Zagoria | `zagoria` | 235.9 | 66.6
+Map | ID | Steam ID | Area (km²) | Download (MiB)
+--- | --- | --- | ---: | ---:
+Alteria | `alteria` | [3296994216][] | 67.1 | 49.4
+Anastara | `anastara` | [2973953648][] | 104.9 | 20.0
+Antoria | `antoria` | [2966495799][] | 419.4 | 28.2
+Arsteinen | `arsteinen` | [2982575649][] | 235.9 | 29.7
+Avalon | `avalon` | [3225634444][] | 419.4 | 12.5
+Azalea | `azalea` | [2977981023][] | 419.4 | 17.4
+Banov | `banov` | [2415195639][] | 235.9 | 57.4
+Bitterroot | `bitterroot` | [2906823750][] | 151.0 | 61.9
+Channel | `channel` | [3597294600][] | 419.4 | 40.3
+Chernarus 2035 | `chernarus2035` | [1113631358][] | 419.4 | 36.3
+Chernarus | `chernarusplus` | [221100][] | 235.9 | 72.9
+Chiemsee | `chiemsee` | [1580589252][] | 104.9 | 42.9
+Deadfall | `deadfall` | [3050117454][] | 104.9 | 33.1
+Deer Isle | `deerisle` | [1602372402][] | 268.4 | 46.2
+Deer Isle Experimental | `deerisleexp` | [1750506510][] | 268.4 | 46.5
+Livonia | `enoch` | [221100][] | 163.8 | 65.1
+Esseker | `esseker` | [2462896799][] | 163.8 | 31.0
+Green County | `greencounty` | [2128098372][] | 104.9 | 54.1
+Hashima | `hashima` | [2781560371][] | 26.2 | 13.0
+Iztek | `iztek` | [2978912938][] | 67.1 | 27.5
+Lux | `lux` | [3371742728][] | 235.9 | 20.6
+Malvinas | `malvinas` | [3390173486][] | 151.0 | 4.0
+Melkart | `melkart` | [2716445223][] | 419.4 | 6.4
+Namalsk | `namalsk` | [2289456201][] | 163.8 | 29.0
+Nasdara | `nasdara` | [3816030][] | 268.4 | 80.0
+NH Chernobyl | `nhchernobyl` | [2727569951][] | 419.4 | 31.0
+Novikostok | `novikostok` | [3553075906][] | 235.9 | 19.6
+Nukezzone | `nukezzone` | [2828800987][] | 235.9 | 30.6
+Nyheim | `nyheim` | [2633522605][] | 235.9 | 18.8
+Onforin | `onforin` | [3445058656][] | 604.0 | 28.2
+PNW | `pnw` | [3290318225][] | 104.9 | 45.1
+Pripyat | `pripyat` | [3136720512][] | 419.4 | 71.2
+Raman | `raman` | [3401182744][] | 1073.7 | 29.1
+Ros | `ros` | [2390417799][] | 419.4 | 16.5
+Rostow | `rostow` | [2344585107][] | 205.5 | 83.4
+Sahrani | `sahrani` | [3508468461][] | 419.4 | 18.2
+Sakhal | `sakhal` | [2968040][] | 235.9 | 49.5
+Siberia | `siberia` | [3615434235][] | 197.3 | 22.9
+Stuart Island | `stuartisland` | [1936423383][] | 26.2 | 9.4
+Swans Island | `swansisland` | [2517396668][] | 4.2 | 2.0
+Takistan Plus | `takistanplus` | [2563233742][] | 163.8 | 31.1
+Utes | `utes` | [2241657614][] | 26.2 | 2.8
+Valning | `valning` | [1880753439][] | 104.9 | 32.6
+Varlind | `varlind` | [3498791414][] | 163.8 | 11.5
+Vela | `vela` | [2794308565][] | 104.9 | 14.1
+Vis Island | `visisland` | [3031438368][] | 419.4 | 20.2
+Yiprit | `yiprit` | [2780320171][] | 419.4 | 37.6
+Zagoria | `zagoria` | — | 235.9 | 66.6
+
+Total download size for all 48 maps and layers is approximately 1.58 GiB.
 
 ## Third party
 
@@ -212,3 +214,50 @@ and uses map symbols from [Maki][] and [Temaki][] (CC0).
 [Leaflet]: https://leafletjs.com/
 [Maki]: https://github.com/mapbox/maki
 [Temaki]: https://github.com/rapideditor/temaki
+
+[3296994216]: https://steamcommunity.com/sharedfiles/filedetails/?id=3296994216
+[2973953648]: https://steamcommunity.com/sharedfiles/filedetails/?id=2973953648
+[2966495799]: https://steamcommunity.com/sharedfiles/filedetails/?id=2966495799
+[2982575649]: https://steamcommunity.com/sharedfiles/filedetails/?id=2982575649
+[3225634444]: https://steamcommunity.com/sharedfiles/filedetails/?id=3225634444
+[2977981023]: https://steamcommunity.com/sharedfiles/filedetails/?id=2977981023
+[2415195639]: https://steamcommunity.com/sharedfiles/filedetails/?id=2415195639
+[2906823750]: https://steamcommunity.com/sharedfiles/filedetails/?id=2906823750
+[3597294600]: https://steamcommunity.com/sharedfiles/filedetails/?id=3597294600
+[1113631358]: https://steamcommunity.com/sharedfiles/filedetails/?id=1113631358
+[221100]: https://store.steampowered.com/app/221100/
+[1580589252]: https://steamcommunity.com/sharedfiles/filedetails/?id=1580589252
+[3050117454]: https://steamcommunity.com/sharedfiles/filedetails/?id=3050117454
+[1602372402]: https://steamcommunity.com/sharedfiles/filedetails/?id=1602372402
+[1750506510]: https://steamcommunity.com/sharedfiles/filedetails/?id=1750506510
+[2462896799]: https://steamcommunity.com/sharedfiles/filedetails/?id=2462896799
+[2128098372]: https://steamcommunity.com/sharedfiles/filedetails/?id=2128098372
+[2781560371]: https://steamcommunity.com/sharedfiles/filedetails/?id=2781560371
+[2978912938]: https://steamcommunity.com/sharedfiles/filedetails/?id=2978912938
+[3371742728]: https://steamcommunity.com/sharedfiles/filedetails/?id=3371742728
+[3390173486]: https://steamcommunity.com/sharedfiles/filedetails/?id=3390173486
+[2716445223]: https://steamcommunity.com/sharedfiles/filedetails/?id=2716445223
+[2289456201]: https://steamcommunity.com/sharedfiles/filedetails/?id=2289456201
+[3816030]: https://store.steampowered.com/app/3816030/
+[2727569951]: https://steamcommunity.com/sharedfiles/filedetails/?id=2727569951
+[3553075906]: https://steamcommunity.com/sharedfiles/filedetails/?id=3553075906
+[2828800987]: https://steamcommunity.com/sharedfiles/filedetails/?id=2828800987
+[2633522605]: https://steamcommunity.com/sharedfiles/filedetails/?id=2633522605
+[3445058656]: https://steamcommunity.com/sharedfiles/filedetails/?id=3445058656
+[3290318225]: https://steamcommunity.com/sharedfiles/filedetails/?id=3290318225
+[3136720512]: https://steamcommunity.com/sharedfiles/filedetails/?id=3136720512
+[3401182744]: https://steamcommunity.com/sharedfiles/filedetails/?id=3401182744
+[2390417799]: https://steamcommunity.com/sharedfiles/filedetails/?id=2390417799
+[2344585107]: https://steamcommunity.com/sharedfiles/filedetails/?id=2344585107
+[3508468461]: https://steamcommunity.com/sharedfiles/filedetails/?id=3508468461
+[2968040]: https://store.steampowered.com/app/2968040/
+[3615434235]: https://steamcommunity.com/sharedfiles/filedetails/?id=3615434235
+[1936423383]: https://steamcommunity.com/sharedfiles/filedetails/?id=1936423383
+[2517396668]: https://steamcommunity.com/sharedfiles/filedetails/?id=2517396668
+[2563233742]: https://steamcommunity.com/sharedfiles/filedetails/?id=2563233742
+[2241657614]: https://steamcommunity.com/sharedfiles/filedetails/?id=2241657614
+[1880753439]: https://steamcommunity.com/sharedfiles/filedetails/?id=1880753439
+[3498791414]: https://steamcommunity.com/sharedfiles/filedetails/?id=3498791414
+[2794308565]: https://steamcommunity.com/sharedfiles/filedetails/?id=2794308565
+[3031438368]: https://steamcommunity.com/sharedfiles/filedetails/?id=3031438368
+[2780320171]: https://steamcommunity.com/sharedfiles/filedetails/?id=2780320171
