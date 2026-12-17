@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DayZ Web Maps</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/leaflet.css" />
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+  <div id="hud">
+    <div class="custom-select" id="mapSelect">
+      <button class="select-trigger" id="selectTrigger">
+        <svg class="map-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17" />
+        </svg>
+        <span class="selected-text" id="selectedText">Loading...</span>
+        <span class="arrow">▼</span>
+      </button>
+      <div class="select-options" id="selectOptions"></div>
+    </div>
+
+    <a id="steamLink" href="#" target="_blank" rel="noopener noreferrer" class="steam-btn" title="Open in Steam"
+      aria-label="Open in Steam">
+      <svg width="18" height="18" viewBox="0 0 256 259" fill="currentColor" aria-hidden="true">
+        <path />
+      </svg>
+    </a>
+    <div class="divider"></div>
+
+    <div class="layer-switch">
+      <button class="layer-btn active" onclick="setLayerType('topographic')" id="btn-top">Topo</button>
+      <button class="layer-btn" onclick="setLayerType('satellite')" id="btn-sat">Sat</button>
+      <div style="width:1px; background:var(--border); margin: 0 4px;"></div>
+      <button type="button" class="layer-btn" id="btn-overlays" aria-controls="overlays" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17" />
+        </svg> Layers
+      </button>
+    </div>
+    <a id="manage-maps" href="/manage/" class="layer-btn" title="Manage maps" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+      </svg>
+      <span>Manage maps</span>
+    </a>
+    <button id="theme" class="layer-btn" type="button" aria-label="Light theme" aria-pressed="false"
+      title="Light theme">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+        </g>
+        <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+      </svg>
+    </button>
+    <section id="overlays" aria-label="Map layers" hidden>
+      <header><strong>Overlays</strong><button type="button" class="toggle-all">Hide all</button></header>
+      <div id="overlay-list"></div>
+      <fieldset>
+        <legend>Map symbols</legend>
+        <label><input type="radio" name="symbols" value="color" checked><span>Color</span></label>
+        <label><input type="radio" name="symbols" value="white"><span>White</span></label>
+      </fieldset>
+    </section>
+  </div>
+
+  <div id="coords-panel">
+    <div class="coord-row"><span class="coord-label">Game</span> <span id="val-game">0, 0, 0</span></div>
+    <div class="coord-row"><span class="coord-label">World</span> <span id="val-world">[0, 0]</span></div>
+  </div>
+
+  <div id="map"></div>
+  <div id="map-search" hidden>
+    <div class="leaflet-bar">
+      <button type="button" title="Search" aria-label="Search" aria-expanded="false" aria-controls="search-panel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <circle cx="10" cy="10" r="7" />
+          <path d="M15 15l6 6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <div id="search-panel" hidden>
+      <input type="search" aria-label="Coordinates, places or objects" placeholder="Coordinates, places or objects"
+        autocomplete="off">
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <script src="/static/leaflet.js"></script>
+
+  <script src="/static/symbols.js"></script>
+  <script src="/static/search.js"></script>
+  <script src="/static/overlays.js"></script>
+  <script src="/static/tools.js"></script>
+  <script src="/static/script.js"></script>
+</body>
+
+</html>

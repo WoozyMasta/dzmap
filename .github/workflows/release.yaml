@@ -1,4 +1,4 @@
-name: Build and Release
+name: Release
 
 on:
   push:
@@ -7,56 +7,167 @@ on:
 
 permissions:
   contents: write
-  packages: write
 
 jobs:
-  build:
-    name: Build and Release
+  test:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Run base workflow
-        uses: ./.github/actions/base
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
-          go-version: '1.25'
+          go-version: stable
 
-      - name: Prepare build variables
-        id: env
-        run: |
-          echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV
-          echo "GH_USER=${GITHUB_ACTOR,,}" >> $GITHUB_ENV
+      - uses: rvben/rumdl@v0
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
+      - name: Run CI
+        run: make ci
 
-      - name: Log in to GitHub Container registry
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v2
+  build-binaries:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      - name: Build release artifacts
+        run: make release
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-artifacts
+          path: build/*
+          if-no-files-found: error
+
+  publish-containers:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set image repository
+        run: printf 'IMAGE_REPOSITORY=%s\n' "${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Docker Hub Container registry
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v2
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and Push Docker Images
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: |
+            ghcr.io/${{ env.IMAGE_REPOSITORY }}
+            docker.io/${{ env.IMAGE_REPOSITORY }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            type=raw,value=latest
+
+      - name: Build and push images
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4.1.0
+
+      - name: Sign container images
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
         run: |
-          make release \
-            VERSION=${{ env.VERSION }} \
-            GH_USER=${{ env.GH_USER }} \
-            DOCKER_USER=${{ secrets.DOCKER_USERNAME }}
+          cosign sign --yes "ghcr.io/$IMAGE_REPOSITORY@$DIGEST"
+          cosign sign --yes "docker.io/$IMAGE_REPOSITORY@$DIGEST"
 
-      - name: Extract changelog
-        id: changelog
-        run: make release-notes > release.md
+      - name: Attest GitHub Container Registry image
+        uses: actions/attest@v4
+        with:
+          subject-name: ghcr.io/${{ env.IMAGE_REPOSITORY }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest Docker Hub image
+        uses: actions/attest@v4
+        with:
+          subject-name: docker.io/${{ env.IMAGE_REPOSITORY }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  release:
+    needs: [build-binaries, publish-containers]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set image repository
+        run: printf 'IMAGE_REPOSITORY=%s\n' "${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: build
+
+      - name: Build release notes
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          image_tag="${VERSION#v}"
+          {
+            printf '## Changes\n'
+            make release-notes
+            printf '## Container images\n\n'
+            printf '```sh\n'
+            printf 'ghcr.io/%s:%s\n' "$IMAGE_REPOSITORY" "$image_tag"
+            printf 'docker.io/%s:%s\n' "$IMAGE_REPOSITORY" "$image_tag"
+            printf '```\n\n'
+          } > release.md
+
+      - name: Publish Docker Hub description
+        env:
+          REGDOC_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          REGDOC_PASSWORD: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          curl -sSfLo ./regdoc --retry 3 \
+            https://github.com/WoozyMasta/regdoc/releases/download/v0.4.0/regdoc-linux-amd64
+          chmod +x ./regdoc
+          ./regdoc "docker.io/$IMAGE_REPOSITORY" README.md
 
       - name: Create GitHub release
         uses: ncipollo/release-action@v1
@@ -64,3 +175,4 @@ jobs:
           tag: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
           bodyFile: release.md
+          artifacts: ./build/*

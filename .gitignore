@@ -123,6 +123,10 @@ $RECYCLE.BIN/
 # Custom rules (everything added below won't be overriden by 'Generate .gitignore File' if you use 'Update' option)
 
 bin/
+build/
 maps/
-assets/index.html
-*ent.sh
+*.gz
+.env
+.env.*
+!.env.example
+/internal/assets/static/leaflet.*

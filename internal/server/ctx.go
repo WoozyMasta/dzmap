@@ -1,136 +1,115 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2025-2026 WoozyMasta
+// Source: https://github.com/woozymasta/dzmap
+
 package server
 
 import (
-	"os"
-	"path/filepath"
 	"sort"
 
-	"github.com/rs/zerolog/log"
-	"github.com/woozymasta/dzmap/assets"
-	"github.com/woozymasta/dzmap/internal/config"
+	"github.com/woozymasta/dzmap/mapstore"
 )
 
-// ServerContext holds dependencies for request handlers.
-type ServerContext struct {
-	Config          *config.Config
-	MapNameResolver map[string]string
-	IndexHTML       []byte
-	Favicon         []byte
-	TransparentTile []byte
+// Context holds dependencies for request handlers.
+type Context struct {
+	// ByName resolves canonical names and aliases to the same installed map.
+	ByName map[string]*mapstore.Map
+
+	// Maps lists the available maps in viewer order.
+	Maps []MapInfo
 }
 
-// NewServerContext initializes the context and processes the map configuration.
-// It filters out maps with missing assets and sets up the name resolver.
-func NewServerContext(cfg *config.Config) *ServerContext {
-	log.Info().Int("config_maps_count", len(cfg.Maps)).Msg("Initializing server context")
+// MapInfo exposes only viewer metadata through /api/maps.
+// Source URLs, aliases and inline locations belong to the input configuration.
+type MapInfo struct {
+	// Index controls map order. A zero index sorts before unindexed maps.
+	Index *int `json:"index,omitempty"`
 
-	resolver := make(map[string]string)
-	validMaps := make([]config.Map, 0, len(cfg.Maps))
+	// LayerInfo provides structured credits and native zoom by layer.
+	LayerInfo map[string]mapstore.LayerInfo `json:"layer_info,omitempty"`
 
-	// Normalize and Sort
-	for i := range cfg.Maps {
-		world := &cfg.Maps[i]
+	// Name is the canonical map name used in tile and location URLs.
+	Name string `json:"name"`
 
-		if world.ZoomLimit <= 0 {
-			world.ZoomLimit = cfg.ZoomLimit
-		}
-		if world.Attribution == "" {
-			world.Attribution = cfg.Attribution
-		}
+	// Revision identifies the active artifact build.
+	Revision string `json:"revision,omitempty"`
 
-		// Check for cache existence
-		mapBaseDir := filepath.Join("maps", world.Name)
+	// Datasets lists the installed GeoJSON filenames.
+	Datasets []string `json:"datasets,omitempty"`
 
-		// Check Topographic
-		if world.Topographic == "" {
-			world.NoTopographic = true
-			log.Trace().
-				Str("map", world.Name).
-				Msg("Topographic layer skipped: no source in config")
-		} else {
-			topoDir := filepath.Join(mapBaseDir, "topographic")
-			if _, err := os.Stat(topoDir); os.IsNotExist(err) {
-				world.NoTopographic = true
-				log.Trace().
-					Str("map", world.Name).
-					Str("path", topoDir).
-					Msg("Topographic layer skipped: directory not found")
-			} else {
-				log.Trace().
-					Str("map", world.Name).
-					Msg("Topographic layer found")
+	// ID is the Steam Workshop item or application ID.
+	ID uint64 `json:"id"`
+
+	// ZoomLimit is the highest native zoom of the installed layers.
+	ZoomLimit int `json:"zoom"`
+
+	// Size is the side length of the game world in meters.
+	Size int `json:"size"`
+
+	// NoTopographic indicates an unavailable raster layer.
+	NoTopographic bool `json:"no_topographic,omitempty"`
+
+	// NoSatellite indicates an unavailable raster layer.
+	NoSatellite bool `json:"no_satellite,omitempty"`
+}
+
+// NewInstalled builds an HTTP snapshot from active artifacts alone.
+func NewInstalled(worlds []*mapstore.Map) *Context {
+	ctx := &Context{
+		ByName: make(map[string]*mapstore.Map, len(worlds)),
+		Maps:   make([]MapInfo, 0, len(worlds)),
+	}
+	for _, w := range worlds {
+		ctx.ByName[w.Name] = w
+		for _, alias := range w.Aliases {
+			if ctx.ByName[alias] == nil {
+				ctx.ByName[alias] = w
 			}
 		}
 
-		// Check Satellite
-		if world.Satellite == "" {
-			world.NoSatellite = true
-			log.Trace().
-				Str("map", world.Name).
-				Msg("Satellite layer skipped: no source in config")
-		} else {
-			satDir := filepath.Join(mapBaseDir, "satellite")
-			if _, err := os.Stat(satDir); os.IsNotExist(err) {
-				world.NoSatellite = true
-				log.Trace().
-					Str("map", world.Name).
-					Str("path", satDir).
-					Msg("Satellite layer skipped: directory not found")
-			} else {
-				log.Trace().
-					Str("map", world.Name).
-					Msg("Satellite layer found")
+		info := MapInfo{
+			Index:         w.Index,
+			Name:          w.Name,
+			LayerInfo:     make(map[string]mapstore.LayerInfo),
+			Revision:      w.Revision,
+			ID:            w.ID,
+			ZoomLimit:     w.Zoom,
+			Size:          w.Size,
+			NoSatellite:   w.Layers[mapstore.Satellite] == "",
+			NoTopographic: w.Layers[mapstore.Topographic] == "",
+		}
+		for key := range w.Layers {
+			if layer, ok := w.LayerInfo[key]; ok {
+				info.LayerInfo[key] = layer
+			}
+
+			if mapstore.ValidGeoJSON(key) {
+				info.Datasets = append(info.Datasets, key)
 			}
 		}
 
-		if world.NoTopographic && world.NoSatellite {
-			log.Warn().
-				Str("map", world.Name).
-				Msg("Skipping map: no valid layers found (neither topographic nor satellite)")
-			continue
-		}
+		sort.Strings(info.Datasets)
 
-		// Setup Resolver
-		resolver[world.Name] = world.Name
-		for _, alias := range world.Aliases {
-			resolver[alias] = world.Name
-		}
-
-		log.Debug().
-			Str("map", world.Name).
-			Bool("topo", !world.NoTopographic).
-			Bool("sat", !world.NoSatellite).
-			Msg("Map validated and added to context")
-
-		validMaps = append(validMaps, *world)
+		ctx.Maps = append(ctx.Maps, info)
 	}
 
-	cfg.Maps = validMaps
+	sortMaps(ctx.Maps)
 
-	sort.Slice(cfg.Maps, func(i, j int) bool {
-		idxI, idxJ := 999999, 999999
-		if cfg.Maps[i].Index != nil {
-			idxI = *cfg.Maps[i].Index
-		}
-		if cfg.Maps[j].Index != nil {
-			idxJ = *cfg.Maps[j].Index
-		}
-		if idxI != idxJ {
-			return idxI < idxJ
+	return ctx
+}
+
+// sortMaps orders installed maps by optional index then name.
+func sortMaps(validMaps []MapInfo) {
+	sort.Slice(validMaps, func(i, j int) bool {
+		a, b := validMaps[i].Index, validMaps[j].Index
+		if (a == nil) != (b == nil) {
+			return a != nil
 		}
 
-		return cfg.Maps[i].Name < cfg.Maps[j].Name
+		if a != nil && *a != *b {
+			return *a < *b
+		}
+
+		return validMaps[i].Name < validMaps[j].Name
 	})
-
-	log.Info().
-		Int("valid_maps_count", len(cfg.Maps)).
-		Msg("Server context initialized successfully")
-
-	return &ServerContext{
-		Config:          cfg,
-		IndexHTML:       assets.Index,
-		Favicon:         assets.Favicon,
-		TransparentTile: assets.TransparentTile,
-		MapNameResolver: resolver,
-	}
 }

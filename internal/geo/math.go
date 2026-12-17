@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2025-2026 WoozyMasta
+// Source: https://github.com/woozymasta/dzmap
+
 package geo
 
 import "math"
@@ -20,6 +24,7 @@ func GameToMetricZ(x, z, mapSize float64) (lon, lat float64) {
 	latRad := (2.0 * math.Atan(math.Exp(mercatorY))) - (math.Pi * 0.5)
 
 	const MaxLat = 85.05112878
+
 	lat = latRad * (180.0 / math.Pi)
 
 	if lat > MaxLat {

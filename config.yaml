@@ -1,5 +1,46 @@
-attribution: '<a href="https://dayz.xam.nu" target="_blank">Tiles © Xam.nu</a>'
-attribution_izurvive: &izurvive '<a href="https://izurvive.com" target="_blank">Tiles © iZurvive</a>'
+schema: 2
+
+defaults:
+  provider: xam
+  zoom: 6
+  tile_size: 256
+
+providers:
+  xam:
+    name: Xam.nu
+    url: https://dayz.xam.nu
+    catalog: xam
+    ext: webp
+    templates:
+      topographic: https://static.xam.nu/dayz/maps/{map}/{version}/topographic/{z}/{x}/{y}.{ext}
+      satellite: https://static.xam.nu/dayz/maps/{map}/{version}/satellite/{z}/{x}/{y}.{ext}
+      markers: https://static.xam.nu/dayz/json/{map}/{version}.json
+    formats:
+      markers: xam
+    datasets:
+      markers: [locations, water, buildings, poi, vehicles, spawns, events, animals, infected, vegetation, zones]
+
+  izurvive:
+    name: iZurvive
+    url: https://izurvive.com
+    catalog: izurvive
+    ext: webp
+    templates:
+      topographic: https://maps.izurvive.com/maps/{map}-Top/{version}/tiles/{z}/{x}/{y}.{ext}
+      satellite: https://maps.izurvive.com/maps/{map}-Sat/{version}/tiles/{z}/{x}/{y}.{ext}
+      locations: https://www.izurvive.com/assets/{map}/citynames-{version}.json
+      loot: https://www.izurvive.com/assets/{map}/lootmap-{version}.json
+      tiers: https://www.izurvive.com/assets/{map}/loottiers-{version}.geojson
+    formats:
+      locations: izurvive
+      loot: izurvive-loot
+    datasets:
+      loot: [water, buildings, poi, vehicles, spawns, events, animals, infected, vegetation, zones]
+
+  bohemia:
+    name: Bohemia Interactive DayZ-Samples
+    url: https://github.com/BohemiaInteractive/DayZ-Samples/tree/master/Test_Terrain
+
 maps:
   # official maps
   - name: chernarusplus
@@ -7,363 +48,537 @@ maps:
     size: 15360
     id: 221100
     aliases: ["chernarus"]
-    topographic: https://static.xam.nu/dayz/maps/chernarusplus/1.27/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/chernarusplus/1.27/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/chernarusplus/1.28-2.json
+    layers:
+      topographic: "26.11.13"
+      satellite: "26.11.19"
+      markers: "1.30-2"
+      tiers:
+        provider: izurvive
+        key: chernarus
+        version: "8101d070"
+        bounds: {min_x: -2.769, min_z: -2.769, max_x: 15926.623, max_z: 15926.623}
 
   - name: enoch
     index: 1
     size: 12800
     id: 221100
     aliases: ["livonia"]
-    topographic: https://static.xam.nu/dayz/maps/livonia/1.27/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/livonia/1.27/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/livonia/1.28-2.json
+    key: livonia
+    layers:
+      topographic: "26.11.17"
+      satellite: "26.11.17"
+      markers: "1.30-1"
+      tiers:
+        provider: izurvive
+        key: livonia
+        version: "199b8ed9"
 
   - name: sakhal
     index: 2
     size: 15360
     id: 2968040
     aliases: ["frostline"]
-    topographic: https://static.xam.nu/dayz/maps/sakhal/1.27/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/sakhal/1.27/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/sakhal/1.28-2.json
+    layers:
+      topographic: "26.11.17"
+      satellite: "26.11.17"
+      markers: "1.30-1"
+      tiers:
+        provider: izurvive
+        version: "c9811305"
+
+  - name: nasdara
+    index: 3
+    aliases: [badlands]
+    size: 16384
+    id: 3816030
+    layers:
+      topographic: "26.11.09"
+      satellite: "26.11.20"
+      markers: "1.30-13"
+      tiers:
+        provider: izurvive
+        version: "4cdd12a7"
 
   # modded maps (xam.nu)
   - name: alteria
     size: 8192
     id: 3296994216
-    topographic: https://static.xam.nu/dayz/maps/alteria/1.0/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/alteria/1.0/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/alteria/May.3.json
+    layers:
+      topographic: "1.0"
+      satellite: "1.0"
+      markers: "May.3-5"
 
   - name: anastara
     size: 10240
     id: 2973953648
-    topographic: https://static.xam.nu/dayz/maps/anastara/Jan.15/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/anastara/Jan.15/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/anastara/Jan.15-6.json
+    layers:
+      topographic: "Jan.15"
+      satellite: "Jan.15"
+      markers: "Jan.15-11"
 
   - name: antoria
     size: 20480
     id: 2966495799
-    topographic: https://static.xam.nu/dayz/maps/antoria/25.05.18/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/antoria/25.05.18/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/antoria/May.18-1.json
+    layers:
+      topographic: "26.07.13"
+      satellite: "26.07.13"
+      markers: "Jul.12-2"
 
   - name: arsteinen
     size: 15360
     id: 2982575649
-    topographic: https://static.xam.nu/dayz/maps/arsteinen/May.28/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/arsteinen/May.28/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/arsteinen/Dec.13-6.json
+    layers:
+      topographic: "May.28"
+      satellite: "May.28"
+      markers: "Dec.13-11"
 
   - name: avalon
     size: 20480
     id: 3225634444
-    topographic: https://static.xam.nu/dayz/maps/avalon/25.05.16/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/avalon/25.05.16/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/avalon/May.16-1.json
+    layers:
+      topographic: "26.04.11"
+      satellite: "26.04.11"
+      markers: "Apr.9-4"
 
   - name: azalea
     size: 20480
     id: 3225634444
-    topographic: https://static.xam.nu/dayz/maps/azalea/25.09.24/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/azalea/25.09.24/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/azalea/0.3.4.json
+    layers:
+      topographic: "25.09.24"
+      satellite: "25.09.24"
+      markers: "0.3.4-5"
 
   - name: banov
     size: 15360
     id: 2415195639
     aliases: [banovfrost]
-    topographic: https://static.xam.nu/dayz/maps/banov/24.12.15-1/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/banov/24.12.15-1/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/banov/Sep.14.json
+    layers:
+      topographic: "26.11.04"
+      satellite: "26.11.04"
+      markers: "Oct.27-2"
 
   - name: bitterroot
     size: 12288
     id: 2906823750
-    topographic: https://static.xam.nu/dayz/maps/bitterroot/Aug.1/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/bitterroot/Aug.1/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/bitterroot/Jan.11-6.json
+    layers:
+      topographic: "Aug.1"
+      satellite: "Aug.1"
+      markers: "Jan.11-11"
+
+  - name: channel
+    size: 20480
+    id: 3597294600
+    layers:
+      topographic: "26.05.10"
+      satellite: "26.05.10"
+      markers: "Apr.30-4"
+
+  - name: chernarus2035
+    size: 20480
+    id: 1113631358
+    layers:
+      topographic: "26.08.19"
+      satellite: "26.08.19"
+      markers: "Mar.29"
 
   - name: chiemsee
     size: 10240
     id: 1580589252
-    topographic: https://static.xam.nu/dayz/maps/chiemsee/2.7/topographic/{z}/{x}/{y}.jpg
-    satellite: https://static.xam.nu/dayz/maps/chiemsee/2.7/satellite/{z}/{x}/{y}.jpg
-    # locations: https://static.xam.nu/dayz/json/chiemsee/4.0-6.json
-    locations: https://www.izurvive.com/assets/chiemsee/citynames-b3fd27a6.json
-    locations_izurvive: true
+    ext: jpg
+    layers:
+      topographic: "2.7"
+      satellite: "2.7"
+      markers: "4.0-11"
+      locations:
+        provider: izurvive
+        version: "b3fd27a6"
 
   - name: deadfall
     size: 10240
     id: 3050117454
-    topographic: https://static.xam.nu/dayz/maps/deadfall/25.07.06/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/deadfall/25.07.06/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/deadfall/Jul.6.json
+    layers:
+      topographic: "25.07.06"
+      satellite: "25.07.06"
+      markers: "Jul.6-9"
+      tiers:
+        provider: izurvive
+        version: "5618df4f"
 
   - name: deerisle
     size: 16384
     id: 1602372402
-    topographic: https://static.xam.nu/dayz/maps/deerisle/5.923/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/deerisle/5.923/satellite/{z}/{x}/{y}.webp
-    locations:  https://static.xam.nu/dayz/json/deerisle/5.923-7.json
+    layers:
+      topographic: "5.923"
+      satellite: "5.923"
+      markers: "5.923-12"
+
+  - name: deerisleexp
+    size: 16384
+    id: 1750506510
+    key: deerisle
+    layers:
+      topographic: "26.04.29"
+      satellite: "26.11.23"
+      markers:
+        key: deerisleexp
+        version: "6.1-15"
 
   - name: esseker
     size: 12800
     id: 2462896799
-    topographic: https://static.xam.nu/dayz/maps/esseker/0.58/topographic/{z}/{x}/{y}.jpg
-    satellite: https://static.xam.nu/dayz/maps/esseker/0.58/satellite/{z}/{x}/{y}.jpg
-    locations: https://static.xam.nu/dayz/json/esseker/0.58-21.json
+    ext: jpg
+    layers:
+      topographic: "0.58"
+      satellite: "0.58"
+      markers: "0.58-26"
 
   - name: hashima
     size: 5120
     id: 2781560371
-    topographic: https://static.xam.nu/dayz/maps/hashima/25.03.30/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/hashima/25.03.30/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/hashima/Jun.8.json
+    layers:
+      topographic: "25.11.26"
+      satellite: "25.11.26"
+      markers: "Jun.8-6"
 
   - name: iztek
     size: 8192
     id: 2978912938
-    topographic: https://static.xam.nu/dayz/maps/iztek/2.0.4/topographic/{z}/{x}/{y}.jpg
-    satellite: https://static.xam.nu/dayz/maps/iztek/2.0.4/satellite/{z}/{x}/{y}.jpg
-    # locations: https://static.xam.nu/dayz/json/iztek/2.0.4-9.json
-    locations: https://www.izurvive.com/assets/iztek/citynames-073f1fad.json
-    locations_izurvive: true
+    ext: jpg
+    layers:
+      topographic: "2.0.4"
+      satellite: "2.0.4"
+      markers: "2.0.4-14"
+      locations:
+        provider: izurvive
+        version: "073f1fad"
 
   - name: malvinas
     size: 12288
     id: 3390173486
-    topographic: https://static.xam.nu/dayz/maps/malvinas/25.09.17/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/malvinas/25.09.17/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/malvinas/Sep.16.json
+    layers:
+      topographic: "25.09.17"
+      satellite: "25.09.17"
+      markers: "Sep.16-5"
 
   - name: melkart
     size: 20480
     id: 2716445223
-    # topographic: https://static.xam.nu/dayz/maps/melkart/1.04/topographic/{z}/{x}/{y}.webp
-    topographic: https://maps.izurvive.com/maps/Melkart-Top/1.3.0/tiles/{z}/{x}/{y}.webp
-    # satellite: https://static.xam.nu/dayz/maps/melkart/1.04/satellite/{z}/{x}/{y}.webp
-    satellite: https://maps.izurvive.com/maps/Melkart-Sat/1.3.0/tiles/{z}/{x}/{y}.webp
-    # locations: https://static.xam.nu/dayz/json/melkart/1.05-6.json
-    locations: https://www.izurvive.com/assets/melkart/citynames-9c571255.json
-    locations_izurvive: true
-    attribution: *izurvive
+    provider: izurvive
+    key: Melkart
+    layers:
+      # Xam alternative: topographic "1.04"
+      topographic: "1.3.0"
+      # Xam alternative: satellite "1.04"
+      satellite: "1.3.0"
+      # Xam alternative: locations "1.05-6"
+      locations:
+        key: melkart
+        version: "9c571255"
+        bounds: {min_x: -0.000139, min_z: -0.000351, max_x: 20639.999908, max_z: 20640.000420}
+      loot:
+        key: melkart
+        version: "ba7a7d3e"
+        bounds: {min_x: 0.000094, min_z: -0.000561, max_x: 20639.999840, max_z: 20640.000760}
 
   - name: namalsk
     size: 12800
     id: 2289456201
-    topographic: https://static.xam.nu/dayz/maps/namalsk/May.27/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/namalsk/May.27/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/namalsk/Jun.3-1.json
+    layers:
+      topographic: "May.27"
+      satellite: "26.11.23"
+      markers: "Oct.20"
 
   - name: nhchernobyl
     size: 20480
     id: 2727569951
-    topographic: https://static.xam.nu/dayz/maps/nhchernobyl/Mar.13/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/nhchernobyl/Mar.13/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/nhchernobyl/Jul.22-6.json
+    layers:
+      topographic: "Mar.13"
+      satellite: "Mar.13"
+      markers: "Jul.22-11"
 
   - name: novikostok
     size: 15360
     id: 3553075906
-    topographic: https://static.xam.nu/dayz/maps/novikostok/25.11.11/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/novikostok/25.11.11/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/novikostok/Oct.29.json
+    layers:
+      topographic: "25.11.11"
+      satellite: "25.11.11"
+      markers: "Oct.29-5"
 
   - name: nukezzone
     size: 15360
     id: 2828800987
-    topographic: https://static.xam.nu/dayz/maps/nukezzone/Mar.13/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/nukezzone/Mar.13/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/nukezzone/Jul.24-6.json
+    layers:
+      topographic: "Mar.13"
+      satellite: "Mar.13"
+      markers: "Jul.24-11"
 
   - name: nyheim
     size: 15360
     id: 2633522605
-    topographic: https://static.xam.nu/dayz/maps/nyheim/25.09.22/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/nyheim/25.09.22/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/nyheim/May.28.json
+    key: nyheim2
+    layers:
+      topographic: "26.05.08"
+      satellite: "26.05.08"
+      markers:
+        key: nyheim
+        version: "Apr.25-4"
 
   - name: onforin
     size: 24576
     id: 3445058656
-    topographic: https://static.xam.nu/dayz/maps/onforin/Apr.8/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/onforin/Apr.8/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/onforin/Apr.8-6.json
+    layers:
+      topographic: "Apr.8"
+      satellite: "Apr.8"
+      markers: "Apr.8-11"
 
   - name: pnw
     size: 10240
     id: 3290318225
-    topographic: https://static.xam.nu/dayz/maps/pnw/25.08.28/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/pnw/25.08.28/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/pnw/2.0-8.json
+    layers:
+      topographic: "25.08.28"
+      satellite: "25.08.28"
+      markers: "2.0-13"
 
   - name: pripyat
     size: 20480
     id: 3136720512
-    topographic: https://static.xam.nu/dayz/maps/pripyat/19.08/topographic/{z}/{x}/{y}.jpg
-    satellite: https://static.xam.nu/dayz/maps/pripyat/19.08/satellite/{z}/{x}/{y}.jpg
-    # locations: https://static.xam.nu/dayz/json/pripyat/0.94a-6.json
-    locations: https://www.izurvive.com/assets/pripyat/citynames-d65541f5.json
-    locations_izurvive: true
+    ext: jpg
+    layers:
+      topographic: "19.08"
+      satellite: "19.08"
+      markers: "0.94a-11"
+      locations:
+        provider: izurvive
+        version: "d65541f5"
 
   - name: raman
     size: 32768
     id: 3401182744
-    topographic: https://static.xam.nu/dayz/maps/raman/Mar.14/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/raman/Mar.14/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/raman/Mar.14-6.json
+    layers:
+      topographic: "Mar.14"
+      satellite: "Mar.14"
+      markers: "Mar.14-11"
 
   - name: ros
     size: 20480
     id: 2390417799
-    topographic: https://static.xam.nu/dayz/maps/ros/Jul.28/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/ros/Jul.28/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/ros/Jul.28-6.json
+    layers:
+      topographic: "Jul.28"
+      satellite: "Jul.28"
+      markers: "Jul.28-11"
 
   - name: rostow
     size: 14336
     id: 2344585107
-    topographic: https://static.xam.nu/dayz/maps/rostow/02.15/topographic/{z}/{x}/{y}.jpg
-    satellite: https://static.xam.nu/dayz/maps/rostow/02.15/satellite/{z}/{x}/{y}.jpg
-    # locations: https://static.xam.nu/dayz/json/rostow/1.122-6.json
-    locations: https://www.izurvive.com/assets/rostow/citynames-8dd81c6c.json
-    locations_izurvive: true
+    ext: jpg
+    layers:
+      topographic: "02.15"
+      satellite: "02.15"
+      markers: "1.122-11"
+      locations:
+        provider: izurvive
+        version: "8dd81c6c"
+        bounds: {min_x: 4.303215, min_z: -0.397174, max_x: 14342.992691, max_z: 14338.281179}
 
   - name: sahrani
     size: 20480
     id: 3508468461
-    topographic: https://static.xam.nu/dayz/maps/sahrani/25.06.25/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/sahrani/25.06.25/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/sahrani/Jun.25.json
+    layers:
+      topographic: "25.06.25"
+      satellite: "25.06.25"
+      markers: "Jan.23-5"
+
+  - name: siberia
+    size: 14047
+    id: 3615434235
+    aliases: [chelyabinsk]
+    layers:
+      topographic: "26.09.01"
+      satellite: "26.09.01"
+      markers: "May.13"
 
   - name: stuartisland
     size: 5120
     id: 1936423383
-    topographic: https://static.xam.nu/dayz/maps/stuartisland/20.04.27/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/stuartisland/20.04.27/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/stuartisland/Apr.27-6.json
+    layers:
+      topographic: "20.04.27"
+      satellite: "20.04.27"
+      markers: "Apr.27-11"
 
   - name: takistanplus
     size: 12800
     id: 2563233742
     aliases: [takistan]
-    topographic: https://static.xam.nu/dayz/maps/takistanplus/1.041/topographic/{z}/{x}/{y}.jpg
-    satellite: https://static.xam.nu/dayz/maps/takistanplus/1.041/satellite/{z}/{x}/{y}.jpg
-    # locations: https://static.xam.nu/dayz/json/takistanplus/1.0631-6.json
-    locations: https://www.izurvive.com/assets/takistanplus/citynames-d3a7213f.json
-    locations_izurvive: true
+    ext: jpg
+    layers:
+      topographic: "1.041"
+      satellite: "1.041"
+      markers: "1.0631-11"
+      locations:
+        provider: izurvive
+        version: "d3a7213f"
+        bounds: {min_x: -0.763041, min_z: 0.936327, max_x: 12798.341678, max_z: 12802.176581}
 
   - name: valning
     size: 10240
     id: 1880753439
-    topographic: https://static.xam.nu/dayz/maps/valning/26.11/topographic/{z}/{x}/{y}.jpg
-    satellite: https://static.xam.nu/dayz/maps/valning/26.11/satellite/{z}/{x}/{y}.jpg
-    # locations: https://static.xam.nu/dayz/json/valning/Nov.26-9.json
-    locations: https://www.izurvive.com/assets/valning/citynames-9ddcebb9.json
-    locations_izurvive: true
+    ext: jpg
+    layers:
+      topographic: "26.11"
+      satellite: "26.11"
+      markers: "Nov.26-14"
+      locations:
+        provider: izurvive
+        version: "9ddcebb9"
 
   - name: vela
     size: 10240
     id: 2794308565
-    topographic: https://static.xam.nu/dayz/maps/vela/0.5/topographic/{z}/{x}/{y}.jpg
-    satellite: https://static.xam.nu/dayz/maps/vela/0.5/satellite/{z}/{x}/{y}.jpg
-    # locations: https://static.xam.nu/dayz/json/vela/Dec.29-6.json
-    locations: https://www.izurvive.com/assets/vela/citynames-b6bcf26c.json
-    locations_izurvive: true
+    ext: jpg
+    layers:
+      topographic: "0.5"
+      satellite: "0.5"
+      markers: "Dec.29-11"
+      locations:
+        provider: izurvive
+        version: "b6bcf26c"
 
   - name: visisland
     size: 20480
     id: 3031438368
-    topographic: https://static.xam.nu/dayz/maps/visisland/0.04/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/visisland/0.04/satellite/{z}/{x}/{y}.webp
-    locations: https://static.xam.nu/dayz/json/visisland/0.04-6.json
+    layers:
+      topographic: "0.04"
+      satellite: "0.04"
+      markers: "0.04-11"
 
   - name: yiprit
     size: 20480
     id: 2780320171
-    topographic: https://static.xam.nu/dayz/maps/yiprit/31.07/topographic/{z}/{x}/{y}.webp
-    satellite: https://static.xam.nu/dayz/maps/yiprit/31.07/satellite/{z}/{x}/{y}.webp
-    # locations: https://static.xam.nu/dayz/json/yiprit/Jan.29-9.json
-    locations: https://www.izurvive.com/assets/yiprit/citynames-bc969f41.json
-    locations_izurvive: true
+    layers:
+      topographic: "31.07"
+      satellite: "31.07"
+      markers: "Jan.29-14"
+      locations:
+        provider: izurvive
+        version: "bc969f41"
 
-  # modded from izurvive.com (not exists on xam.nu)
+  # modded maps using iZurvive layers
   - name: lux
     size: 15360
     id: 3371742728
     aliases: [luxredux]
-    topographic: https://maps.izurvive.com/maps/Lux-Top/1.0.0/tiles/{z}/{x}/{y}.webp
-    satellite: https://maps.izurvive.com/maps/Lux-Sat/1.0.0/tiles/{z}/{x}/{y}.webp
-    attribution: *izurvive
-    locations: https://www.izurvive.com/assets/lux/citynames-06c852e1.json
-    locations_izurvive: true
+    provider: izurvive
+    key: Lux
+    layers:
+      topographic: "1.0.0"
+      satellite: "1.0.0"
+      locations:
+        key: lux
+        version: "06c852e1"
+      loot:
+        key: lux
+        version: "a193c3dd"
 
   - name: varlind
     size: 12800
     id: 3498791414
     aliases: [arland]
-    topographic: https://maps.izurvive.com/maps/Arland-Top/0.0.0/tiles/{z}/{x}/{y}.webp
-    satellite: https://maps.izurvive.com/maps/Arland-Sat/0.0.0/tiles/{z}/{x}/{y}.webp
-    attribution: *izurvive
-    locations: https://www.izurvive.com/assets/arland/citynames-59969f41.json
-    locations_izurvive: true
+    provider: izurvive
+    key: Arland
+    layers:
+      topographic: "0.0.0"
+      satellite: "0.0.0"
+      locations:
+        key: arland
+        version: "59969f41"
+      loot:
+        key: arland
+        version: "cc577a78"
 
   - name: swansisland
     zoom: 4
     size: 2048
     id: 2517396668
-    topographic: https://maps.izurvive.com/maps/SwansIsland-Top/1.0.0/tiles/{z}/{x}/{tms_y}.png
-    satellite: https://maps.izurvive.com/maps/SwansIsland-Sat/1.0.0/tiles/{z}/{x}/{tms_y}.png
-    attribution: *izurvive
-    locations: https://static.xam.nu/dayz/json/swansisland/Sep.5-2.json
+    provider: izurvive
+    key: SwansIsland
+    ext: png
+    tms: true
+    layers:
+      topographic: "1.0.0"
+      satellite: "1.0.0"
+      locations:
+        key: swansisland
+        version: "2939bc99"
+      loot:
+        key: swansisland
+        version: "f9652b0b"
 
   - name: greencounty
     size: 10240
     id: 2128098372
-    topographic: https://maps.izurvive.com/maps/GreenCounty-Top/0.0.0/tiles/{z}/{x}/{y}.webp
-    satellite: https://maps.izurvive.com/maps/GreenCounty-Sat/0.0.0/tiles/{z}/{x}/{y}.webp
-    attribution: *izurvive
-    locations: https://www.izurvive.com/assets/greencounty/citynames-671f0d91.json
-    locations_izurvive: true
+    provider: izurvive
+    key: GreenCounty
+    layers:
+      topographic: "2026.04.03"
+      satellite: "2026.04.03"
+      locations:
+        key: greencounty
+        version: "9687d119"
+      loot:
+        key: greencounty
+        version: "db460b0d"
+
+  - name: zagoria
+    size: 15360
+    provider: izurvive
+    key: Zagoria
+    layers:
+      topographic: "1.1.0"
+      satellite: "1.1.0"
+      locations:
+        key: zagoria
+        version: "c6d0540b"
+      loot:
+        key: zagoria
+        version: "0458c607"
 
   # raw example
   - name: utes
     zoom: 4
     size: 5120
     id: 2241657614
-    satellite: https://github.com/BohemiaInteractive/DayZ-Samples/raw/refs/heads/master/Test_Terrain/source/gis_input/sat_lco.tif
-    attribution: '<a href="https://github.com/BohemiaInteractive/DayZ-Samples/tree/master/Test_Terrain" target="_blank">Bohemia Interactive DayZ-Samples</a>'
-    locations_geojson:
-      type: FeatureCollection
-      features:
-          - type: Feature
-            geometry:
-              type: Point
-              coordinates:
+    layers:
+      satellite:
+        provider: bohemia
+        source: https://github.com/BohemiaInteractive/DayZ-Samples/raw/refs/heads/master/Test_Terrain/source/gis_input/sat_lco.tif
+      locations:
+        inline:
+          type: FeatureCollection
+          features:
+            - type: Feature
+              geometry:
+                type: Point
+                coordinates:
                   - 73.564453
                   - 59.489726
-            properties:
-              name: Utes Airfield
-              type: city
-          - type: Feature
-            geometry:
-              type: Point
-              coordinates:
+              properties:
+                name: Utes Airfield
+                type: city
+            - type: Feature
+              geometry:
+                type: Point
+                coordinates:
                   - 54.46968749999999
                   - 78.7076454337005
-            properties:
-              name: Kamenyy
-              type: village
-          - type: Feature
-            geometry:
-              type: Point
-              coordinates:
+              properties:
+                name: Kamenyy
+                type: village
+            - type: Feature
+              geometry:
+                type: Point
+                coordinates:
                   - 127.57007812500001
                   - 41.18976652856567
-            properties:
-              name: Strelka
-              type: village
+              properties:
+                name: Strelka
+                type: village

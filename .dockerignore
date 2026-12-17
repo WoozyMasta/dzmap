@@ -1,3 +1,7 @@
 maps/
-bin/
-assets/index.html
+build/
+.rumdl_cache/
+.env
+.env.*
+internal/assets/**/*.gz
+internal/assets/static/leaflet.*

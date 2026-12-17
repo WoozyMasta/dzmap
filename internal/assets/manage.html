@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage maps · DZMap</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/catalog.js"></script>
+</head>
+
+<body class="management">
+  <main id="catalog">
+    <header>
+      <div>
+        <h1>Manage maps</h1>
+        <div id="catalog-source"></div>
+      </div>
+      <a href="/">← Viewer</a>
+    </header>
+    <div class="catalog-tools">
+      <input type="search" id="catalog-filter" placeholder="Find a map" aria-label="Find a map" autofocus>
+      <button type="button" id="catalog-update" hidden>Update all</button>
+      <button type="button" id="catalog-refresh">Refresh</button>
+    </div>
+    <p id="catalog-notice" role="alert"></p>
+    <div class="catalog-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Map</th>
+            <th>Contents</th>
+            <th>Size</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="catalog-rows"></tbody>
+      </table>
+      <p id="catalog-message"></p>
+    </div>
+    <footer id="catalog-status" role="status"></footer>
+    <dialog id="remove-map" aria-labelledby="remove-title">
+      <form method="dialog">
+        <h2 id="remove-title">Remove <span></span>?</h2>
+        <p>This removes the map from this server. Shared layers and the published map will be kept.</p>
+        <div>
+          <button value="cancel" autofocus>Cancel</button>
+          <button value="remove" class="remove">Remove map</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+
+</html>
