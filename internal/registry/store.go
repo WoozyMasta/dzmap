@@ -13,6 +13,8 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
+	"syscall"
 	"time"
 
 	"github.com/gofrs/flock"
@@ -118,7 +120,7 @@ func (l Store) Put(media string, expected *v1.Descriptor, write func(io.Writer) 
 		return desc, nil
 	}
 
-	return desc, os.Rename(f.Name(), path)
+	return desc, replaceFile(f.Name(), path)
 }
 
 // Save writes a verified manifest or configuration without rewriting existing content.
@@ -195,7 +197,30 @@ func WriteJSON(path string, value any) error {
 		return err
 	}
 
-	return os.Rename(f.Name(), path)
+	return replaceFile(f.Name(), path)
+}
+
+// replaceFile allows Windows readers to release a file without unlinking
+// the previous blob or index if the replacement fails.
+func replaceFile(src, dst string) error {
+	const sharingViolation = syscall.Errno(32) // Windows ERROR_SHARING_VIOLATION.
+
+	err := os.Rename(src, dst)
+	if runtime.GOOS != "windows" || err == nil {
+		return err
+	}
+
+	for delay := 10 * time.Millisecond; delay <= 320*time.Millisecond; delay *= 2 {
+		if !errors.Is(err, os.ErrPermission) && !errors.Is(err, sharingViolation) {
+			break
+		}
+
+		time.Sleep(delay)
+
+		err = os.Rename(src, dst)
+	}
+
+	return err
 }
 
 // Verified checks the length and digest of an immutable layer.
