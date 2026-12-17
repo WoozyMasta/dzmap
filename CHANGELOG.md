@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning][].
 ### Removed
 -->
 
-## Unreleased
+## [0.2.1][] - 2026-12-17
 
 ### Added
 
@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning][].
 
 * The map catalog now skips container images in the same repository,
   so `dzmap pull` no longer reports errors after downloading all maps.
+
+[0.2.1]: https://github.com/WoozyMasta/dzmap/compare/v0.2.0...v0.2.1
 
 ## [0.2.0][] - 2026-12-17
 
