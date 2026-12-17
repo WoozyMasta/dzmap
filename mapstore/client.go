@@ -21,7 +21,6 @@ import (
 	"github.com/woozymasta/dzmap/internal/registry"
 
 	v1 "github.com/opencontainers/image-spec/specs-go/v1"
-	"github.com/rs/zerolog/log"
 )
 
 const (
@@ -244,9 +243,9 @@ func (c *Client) Inspect(ctx context.Context, name string) (Summary, error) {
 		return Summary{}, err
 	}
 
-	log.Ctx(ctx).Trace().
-		Str("map", name).
-		Msg("Inspecting map tag")
+	if observer := registry.ObserverFrom(ctx); observer != nil {
+		observer.InspectTag(name)
+	}
 
 	desc, err := repo.Resolve(ctx, name)
 	if err != nil {
@@ -321,17 +320,17 @@ func (c *Client) tags(ctx context.Context) ([]string, error) {
 		return nil, err
 	}
 
-	log.Ctx(ctx).Debug().
-		Str("registry", source.Registry).
-		Str("layout", source.Layout).
-		Msg("Listing map tags")
+	observer := registry.ObserverFrom(ctx)
+	if observer != nil {
+		observer.ListTags(source.Registry, source.Layout)
+	}
 
 	var names []string
 
 	err = repo.Tags(ctx, "", func(tags []string) error {
-		log.Ctx(ctx).Trace().
-			Int("tags", len(tags)).
-			Msg("Received tag page")
+		if observer != nil {
+			observer.TagPage(len(tags))
+		}
 
 		for _, tag := range tags {
 			if ValidName(tag) {

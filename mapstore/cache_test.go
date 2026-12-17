@@ -5,7 +5,6 @@
 package mapstore_test
 
 import (
-	"bytes"
 	"errors"
 	"os"
 	"path/filepath"
@@ -17,8 +16,6 @@ import (
 	"github.com/woozymasta/dzmap/mapstore"
 
 	v1 "github.com/opencontainers/image-spec/specs-go/v1"
-
-	"github.com/rs/zerolog"
 )
 
 // TestAutoLayers preserves a partial installation until the user explicitly changes it.
@@ -272,47 +269,18 @@ func TestRemove(t *testing.T) {
 	}
 }
 
-// TestPlanLogging distinguishes the fast path from per-blob trace diagnostics.
-func TestPlanLogging(t *testing.T) {
-	opts, _, _ := installExample(t)
+// TestCachedPlan checks that an unchanged map requires no downloads.
+func TestCachedPlan(t *testing.T) {
+	_, client, world := installExample(t)
 
-	var output bytes.Buffer
-
-	logger := zerolog.New(&output)
-	ctx := logger.WithContext(t.Context())
-
-	client, err := mapstore.New(opts)
+	plan, err := client.Check(t.Context(), world.Name, mapstore.Auto)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if _, err := client.Check(ctx, "utes", ""); err != nil {
-		t.Fatal(err)
-	}
-
-	if !bytes.Contains(output.Bytes(), []byte("Installed map matches")) {
-		t.Fatal("missing cached map decision")
-	}
-
-	opts.CacheDir = t.TempDir()
-
-	client, err = mapstore.New(opts)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	output.Reset()
-
-	if _, err := client.Check(ctx, "utes", ""); err != nil {
-		t.Fatal(err)
-	}
-
-	for _, field := range []string{
-		`"level":"trace"`, `"cached":false`, `"missing_blobs":`, `"map":"utes"`,
-	} {
-		if !bytes.Contains(output.Bytes(), []byte(field)) {
-			t.Errorf("missing plan diagnostic %s", field)
-		}
+	count, size := plan.DownloadSize()
+	if !plan.Current() || plan.Digest() != world.Digest || count != 0 || size != 0 {
+		t.Fatal("expected current revision with no pending downloads")
 	}
 }
 

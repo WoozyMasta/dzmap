@@ -14,7 +14,6 @@ import (
 	"strings"
 
 	v1 "github.com/opencontainers/image-spec/specs-go/v1"
-	"github.com/rs/zerolog/log"
 	"oras.land/oras-go/v2/content"
 )
 
@@ -85,11 +84,9 @@ func ReadJSON(ctx context.Context, repo content.Fetcher, desc *v1.Descriptor, me
 		return nil, fmt.Errorf("invalid %s descriptor", media)
 	}
 
-	log.Ctx(ctx).Trace().
-		Str("media_type", media).
-		Str("digest", desc.Digest.String()).
-		Int64("bytes", desc.Size).
-		Msg("Fetching OCI metadata")
+	if observer := ObserverFrom(ctx); observer != nil {
+		observer.FetchMetadata(desc)
+	}
 
 	data, err := content.FetchAll(ctx, repo, *desc)
 	if err != nil {

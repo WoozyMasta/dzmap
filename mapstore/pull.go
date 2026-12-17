@@ -17,7 +17,6 @@ import (
 	"github.com/woozymasta/dzmap/internal/registry"
 
 	v1 "github.com/opencontainers/image-spec/specs-go/v1"
-	"github.com/rs/zerolog/log"
 	"oras.land/oras-go/v2/content"
 )
 
@@ -45,10 +44,14 @@ type Plan struct {
 }
 
 // Current reports whether the requested selection is ready in the local cache.
-func (p *Plan) Current() bool { return p.current }
+func (p *Plan) Current() bool {
+	return p.current
+}
 
 // Digest identifies the exact manifest that Apply will install.
-func (p *Plan) Digest() string { return p.state.Digest }
+func (p *Plan) Digest() string {
+	return p.state.Digest
+}
 
 // Metadata returns a copy of the selected map's viewer metadata before download.
 func (p *Plan) Metadata() Metadata {
@@ -119,14 +122,10 @@ func (c *Client) Check(ctx context.Context, name, filter string) (*Plan, error) 
 		return nil, err
 	}
 
-	logger := log.Ctx(ctx).With().Str("map", name).Logger()
-
-	logger.Debug().
-		Str("registry", source.Registry).
-		Str("layout", source.Layout).
-		Bool("installed", old != nil).
-		Str("layers", filter).
-		Msg("Resolving map tag")
+	observer := registry.ObserverFrom(ctx)
+	if observer != nil {
+		observer.ResolveMap(name, source.Registry, source.Layout, filter, old != nil)
+	}
 
 	desc, err := repo.Resolve(ctx, name)
 	if err != nil {
@@ -149,31 +148,25 @@ func (c *Client) Check(ctx context.Context, name, filter string) (*Plan, error) 
 		Digest:   desc.Digest.String(),
 		Filter:   filter,
 	}
-	logger.Debug().
-		Str("digest", state.Digest).
-		Str("datasets", datasets).
-		Msg("Resolved map manifest")
+
+	if observer != nil {
+		observer.ResolvedMap(name, state.Digest, datasets)
+	}
 
 	if old != nil {
-		matches := old.Source == state.Source &&
-			old.Digest == state.Digest &&
-			old.Filter == filter &&
-			old.Datasets == datasets
+		result := registry.Comparison{
+			SourceChanged:    old.Source != source,
+			SelectionChanged: old.Filter != filter || old.Datasets != datasets,
+		}
+		result.Matches = !result.SourceChanged && !result.SelectionChanged && old.Digest == state.Digest
+		result.Current = result.Matches && old.Ready()
 
-		logger.Debug().
-			Str("installed_digest", old.Digest).
-			Bool("source_changed", old.Source != state.Source).
-			Bool("selection_changed", old.Filter != filter || old.Datasets != datasets).
-			Msg("Compared installed map")
+		if observer != nil {
+			observer.CompareMap(name, old.Digest, result)
+		}
 
-		if matches {
-			if old.Ready() {
-				logger.Debug().Msg("Installed map matches manifest and selection")
-
-				return &Plan{client: c, state: old, current: true}, nil
-			}
-
-			logger.Debug().Msg("Installed map is incomplete, checking blobs for repair")
+		if result.Current {
+			return &Plan{client: c, state: old, current: true}, nil
 		}
 	}
 
@@ -210,19 +203,14 @@ func (c *Client) Check(ctx context.Context, name, filter string) (*Plan, error) 
 			return nil, err
 		}
 
-		if d.MediaType == registry.TileType && filter != Both && filter != key {
-			logger.Trace().
-				Str("layer", key).
-				Msg("Excluded raster by selection")
+		excludeRaster := d.MediaType == registry.TileType && filter != Both && filter != key
+		excludeDataset := d.MediaType == registry.GeoType && datasets != "" &&
+			(datasets == "none" || !slices.Contains(selected, strings.TrimSuffix(key, ".geojson")))
 
-			continue
-		}
-
-		if d.MediaType == registry.GeoType && datasets != "" &&
-			(datasets == "none" || !slices.Contains(selected, strings.TrimSuffix(key, ".geojson"))) {
-			logger.Trace().
-				Str("layer", key).
-				Msg("Excluded dataset by selection")
+		if excludeRaster || excludeDataset {
+			if observer != nil {
+				observer.ExcludeLayer(name, key)
+			}
 
 			continue
 		}
@@ -234,13 +222,9 @@ func (c *Client) Check(ctx context.Context, name, filter string) (*Plan, error) 
 		planned[hash] = true
 		cached := !duplicate && registry.Store(state.dir).Verified(d)
 
-		logger.Trace().
-			Str("layer", key).
-			Str("digest", d.Digest.String()).
-			Int64("bytes", d.Size).
-			Bool("cached", cached).
-			Bool("already_planned", duplicate).
-			Msg("Checked layer blob")
+		if observer != nil {
+			observer.CheckBlob(name, key, d, cached, duplicate)
+		}
 
 		if !duplicate && !cached {
 			p.missing = append(p.missing, *d)
@@ -262,13 +246,10 @@ func (c *Client) Check(ctx context.Context, name, filter string) (*Plan, error) 
 		return nil, fmt.Errorf("no matching tile layer for %q", filter)
 	}
 
-	count, size := p.DownloadSize()
-
-	logger.Debug().
-		Int("selected_layers", len(state.Layers)).
-		Int("missing_blobs", count).
-		Int64("download_bytes", size).
-		Msg("Prepared installation plan")
+	if observer != nil {
+		count, size := p.DownloadSize()
+		observer.PlanMap(name, len(state.Layers), count, size)
+	}
 
 	return p, nil
 }
@@ -331,10 +312,9 @@ func (p *Plan) Apply(ctx context.Context) (*Map, error) {
 		return nil, err
 	}
 
-	log.Ctx(ctx).Debug().
-		Str("map", s.Name).
-		Str("digest", s.Digest).
-		Msg("Activated map revision")
+	if observer := registry.ObserverFrom(ctx); observer != nil {
+		observer.ActivateMap(s.Name, s.Digest)
+	}
 
 	return s, nil
 }

@@ -228,6 +228,17 @@ func TestViewerAssets(t *testing.T) {
 
 	index := get("/", "identity")
 
+	var suffix string
+
+	if _, rest, ok := strings.Cut(index.Body.String(), "/static/style.css?v="); ok {
+		tag, _, _ := strings.Cut(rest, `"`)
+		if tag == "" || (version.Version != "dev" && tag != version.Version) {
+			t.Fatalf("unexpected asset version %q", tag)
+		}
+
+		suffix = "?v=" + tag
+	}
+
 	for path, contentType := range map[string]string{
 		"/":                   "text/html",
 		"/static/style.css":   "text/css",
@@ -239,8 +250,12 @@ func TestViewerAssets(t *testing.T) {
 		"/favicon.ico":        "image/",
 	} {
 		t.Run(path, func(t *testing.T) {
-			if path != "/" && !strings.Contains(index.Body.String(), `"`+path+`"`) {
-				t.Fatalf("index is missing a reference to %s", path)
+			if path != "/" {
+				path += suffix
+
+				if !strings.Contains(index.Body.String(), `"`+path+`"`) {
+					t.Fatalf("index is missing a reference to %s", path)
+				}
 			}
 
 			plain := get(path, "identity")

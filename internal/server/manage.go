@@ -384,7 +384,7 @@ func (m *manager) remove(w http.ResponseWriter, r *http.Request) {
 
 	defer m.readers.Unlock()
 
-	ctx, cancel := context.WithTimeout(log.Logger.WithContext(r.Context()), 3*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 	defer cancel()
 
 	removed, err := world.Remove(ctx)

@@ -16,9 +16,11 @@ import (
 	"time"
 
 	"github.com/woozymasta/dzmap/internal/logger"
+	"github.com/woozymasta/dzmap/internal/registry"
 	"github.com/woozymasta/dzmap/internal/version"
 	"github.com/woozymasta/dzmap/mapstore"
 
+	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/woozymasta/flags"
 )
@@ -160,9 +162,12 @@ func Run(args []string) int {
 
 // commandContext lets long-running commands finish cleanup on interrupt or termination.
 func commandContext() (context.Context, context.CancelFunc) {
-	return signal.NotifyContext(
-		log.Logger.WithContext(context.Background()), os.Interrupt, syscall.SIGTERM,
-	)
+	ctx := log.Logger.WithContext(context.Background())
+	if zerolog.GlobalLevel() <= zerolog.DebugLevel {
+		ctx = registry.WithObserver(ctx, mapObserver{log.Logger})
+	}
+
+	return signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 }
 
 // defaultEnvFile keeps local errors visible and skips unreadable service settings.

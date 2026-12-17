@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning][].
 ### Removed
 -->
 
+## Unreleased
+
+### Changed
+
+* Go applications can now use `mapstore` without pulling in `zerolog`.
+
 ## [0.2.1][] - 2026-12-17
 
 ### Added

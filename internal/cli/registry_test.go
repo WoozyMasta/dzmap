@@ -12,9 +12,11 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/woozymasta/dzmap/mapstore"
 	"github.com/woozymasta/png"
 
-	"github.com/woozymasta/dzmap/mapstore"
+	"github.com/rs/zerolog"
+	"github.com/rs/zerolog/log"
 )
 
 // TestTransferDisplay checks independent counters, map transitions and cleanup.
@@ -194,6 +196,10 @@ maps:
 		ctx.Maps[0].NoSatellite {
 		t.Fatal("bad installed map context")
 	}
+
+	t.Run("transfer diagnostics", func(t *testing.T) {
+		testMapDiagnostics(t, cache)
+	})
 }
 
 // TestPullTargets checks source selection before any registry traffic.
@@ -233,5 +239,52 @@ func TestPullTargets(t *testing.T) {
 	opts.Offline = true
 	if _, err := pullTargets([]string{ref}, &opts); err == nil {
 		t.Fatal("accepted remote source offline")
+	}
+}
+
+// testMapDiagnostics pulls the local fixture twice to exercise both plan paths.
+func testMapDiagnostics(t *testing.T, layout string) {
+	t.Helper()
+
+	previous, level := log.Logger, zerolog.GlobalLevel()
+
+	t.Cleanup(func() {
+		log.Logger = previous
+
+		zerolog.SetGlobalLevel(level)
+	})
+
+	var output bytes.Buffer
+
+	log.Logger = zerolog.New(&output)
+
+	zerolog.SetGlobalLevel(zerolog.TraceLevel)
+
+	ctx, stop := commandContext()
+	defer stop()
+
+	client, err := mapstore.New(mapstore.Options{Layout: layout, CacheDir: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for range 2 {
+		if _, err := client.Pull(ctx, "namalsk", mapstore.Auto); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for _, field := range []string{
+		"Fetching OCI metadata",
+		"Checked layer blob",
+		"Activated map revision",
+		"Installed map matches",
+		`"level":"trace"`,
+		`"cached":false`,
+		`"missing_blobs":1`,
+	} {
+		if !bytes.Contains(output.Bytes(), []byte(field)) {
+			t.Errorf("missing transfer diagnostic %s", field)
+		}
 	}
 }
