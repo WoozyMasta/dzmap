@@ -7,6 +7,7 @@ package publisher
 import (
 	"archive/tar"
 	"bytes"
+	"errors"
 	"image"
 	"image/color"
 	"io"
@@ -77,7 +78,7 @@ func (f *repositoryFixture) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if path == "tags/list" {
 			w.Header().Set("Content-Type", "application/json")
 
-			_, _ = io.WriteString(w, `{"name":"example/maps","tags":["testmap"]}`)
+			_, _ = io.WriteString(w, `{"name":"example/maps","tags":["0","full","slim","other","testmap"]}`)
 
 			return
 		}
@@ -92,6 +93,13 @@ func (f *repositoryFixture) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		media := "application/octet-stream"
 		if manifest {
 			media = v1.MediaTypeImageManifest
+			if key == "0" {
+				media = v1.MediaTypeImageIndex
+			}
+
+			if key == "full" {
+				media = "application/vnd.docker.distribution.manifest.v2+json"
+			}
 		}
 
 		w.Header().Set("Content-Type", media)
@@ -242,11 +250,6 @@ func TestMapLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	names, err := c.List(ctx)
-	if err != nil || len(names) != 1 || names[0] != "testmap" {
-		t.Fatalf("catalog: %v, %v", names, err)
-	}
-
 	write := func(key, body string) {
 		path := filepath.Join("maps", "testmap", key)
 		if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
@@ -322,6 +325,41 @@ func TestMapLifecycle(t *testing.T) {
 		return hash
 	}
 	hash := push()
+
+	fixture.mu.Lock()
+
+	for tag, body := range map[string]string{
+		"0":     `{"schemaVersion":2,"manifests":[]}`,
+		"full":  `{"schemaVersion":2,"layers":[]}`,
+		"slim":  `{"schemaVersion":2,"config":{"mediaType":"application/vnd.oci.image.config.v1+json"}}`,
+		"other": `{"schemaVersion":2,"artifactType":"application/example"}`,
+	} {
+		fixture.data[tag] = []byte(body)
+		fixture.data[digest.FromString(body).String()] = []byte(body)
+	}
+
+	fixture.mu.Unlock()
+
+	names, err := c.List(ctx)
+	if err != nil || !slices.Equal(names, []string{"testmap"}) {
+		t.Fatalf("catalog: %v, %v", names, err)
+	}
+
+	if _, err := c.Pull(ctx, "slim", mapstore.Auto); !errors.Is(err, registry.ErrNotMap) {
+		t.Fatalf("explicit image pull: %v", err)
+	}
+
+	fixture.mu.Lock()
+
+	broken := []byte(`{"schemaVersion":2,"artifactType":"application/vnd.dzmap.map.v1"}`)
+	fixture.data["other"] = broken
+	fixture.data[digest.FromBytes(broken).String()] = broken
+	fixture.mu.Unlock()
+
+	names, err = c.List(ctx)
+	if err == nil || !strings.Contains(err.Error(), "other") || !slices.Equal(names, []string{"testmap"}) {
+		t.Fatalf("broken map in mixed catalog: %v, %v", names, err)
+	}
 
 	localState, remoteState, err := pub.Check(ctx, w, *meta)
 	if err != nil ||

@@ -14,7 +14,6 @@ import (
 	"os"
 	"slices"
 	"strings"
-	"sync"
 	"text/tabwriter"
 	"time"
 
@@ -111,44 +110,17 @@ func (opts *options) catalog(ctx context.Context, names []string) (map[string]ma
 	defer cancel()
 
 	if len(names) == 0 {
-		names, err = remoteNames(ctx, client)
-		if err != nil {
-			return nil, err
-		}
+		log.Info().Msg("Listing available maps")
 	}
 
-	result := make(map[string]mapstore.Summary)
+	rows, err := client.Catalog(ctx, names...)
+	result := make(map[string]mapstore.Summary, len(rows))
 
-	var (
-		mu sync.Mutex
-		wg sync.WaitGroup
-	)
-
-	const workers = 4
-
-	for worker := range min(workers, len(names)) {
-		wg.Go(func() {
-			for i := worker; i < len(names) && ctx.Err() == nil; i += workers {
-				info, readErr := client.Inspect(ctx, names[i])
-
-				mu.Lock()
-
-				if readErr != nil {
-					if err == nil {
-						err = fmt.Errorf("inspect %s: %w", names[i], readErr)
-					}
-				} else {
-					result[names[i]] = info
-				}
-
-				mu.Unlock()
-			}
-		})
+	for i := range rows {
+		result[rows[i].Name] = rows[i]
 	}
 
-	wg.Wait()
-
-	return result, errors.Join(err, ctx.Err())
+	return result, err
 }
 
 // layerSummary uses the same compact layer names for inventory and differences.

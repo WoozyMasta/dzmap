@@ -18,8 +18,13 @@ import (
 	"oras.land/oras-go/v2/content"
 )
 
-// datasetName restricts GeoJSON names to portable path components.
-var datasetName = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,62}\.geojson$`)
+var (
+	// ErrNotMap distinguishes unrelated OCI artifacts from broken map manifests.
+	ErrNotMap = errors.New("not a DZMap map artifact")
+
+	// datasetName restricts GeoJSON names to portable path components.
+	datasetName = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,62}\.geojson$`)
+)
 
 // Repository is the common read surface of a registry and a local OCI layout.
 type Repository interface {
@@ -30,6 +35,10 @@ type Repository interface {
 
 // Manifest verifies the map contract and preserves the exact bytes for republication.
 func Manifest(ctx context.Context, repo content.Fetcher, desc *v1.Descriptor) (*v1.Manifest, []byte, error) {
+	if desc.MediaType != v1.MediaTypeImageManifest {
+		return nil, nil, ErrNotMap
+	}
+
 	var m v1.Manifest
 
 	raw, err := ReadJSON(ctx, repo, desc, v1.MediaTypeImageManifest, &m)
@@ -37,8 +46,13 @@ func Manifest(ctx context.Context, repo content.Fetcher, desc *v1.Descriptor) (*
 		return nil, nil, err
 	}
 
+	if m.ArtifactType != ArtifactType && m.Config.MediaType != ConfigType {
+		return nil, nil, ErrNotMap
+	}
+
 	if m.SchemaVersion != 2 ||
 		m.ArtifactType != ArtifactType ||
+		!ValidDescriptor(&m.Config, ConfigType, MaxMetadata) ||
 		m.MediaType != v1.MediaTypeImageManifest ||
 		len(m.Layers) > 128 {
 		return nil, nil, errors.New("unsupported dzmap manifest")

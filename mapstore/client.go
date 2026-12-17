@@ -180,42 +180,57 @@ func CacheDir(dir string) (string, error) {
 	return filepath.Abs(dir)
 }
 
-// List lists the map tags without fetching any tile data.
+// List returns only map names, even when the repository also stores images.
 func (c *Client) List(ctx context.Context) ([]string, error) {
-	source := c.source(nil)
+	catalog, err := c.Catalog(ctx)
+	names := make([]string, len(catalog))
 
-	repo, err := c.repository(source)
-	if err != nil {
-		return nil, err
+	for i := range catalog {
+		names[i] = catalog[i].Name
 	}
 
-	log.Ctx(ctx).Debug().
-		Str("registry", source.Registry).
-		Str("layout", source.Layout).
-		Msg("Listing map tags")
+	return names, err
+}
 
-	var names []string
-
-	err = repo.Tags(ctx, "", func(tags []string) error {
-		log.Ctx(ctx).Trace().
-			Int("tags", len(tags)).
-			Msg("Received tag page")
-
-		for _, tag := range tags {
-			if ValidName(tag) {
-				names = append(names, tag)
-			}
+// Catalog reads map summaries without fetching layers.
+// Discovery skips unrelated images.
+// Explicit requests report them as errors. Valid results survive failures.
+func (c *Client) Catalog(ctx context.Context, names ...string) ([]Summary, error) {
+	discover := len(names) == 0
+	if discover {
+		tags, err := c.tags(ctx)
+		if err != nil {
+			return nil, err
 		}
 
-		return nil
-	})
-	if err != nil {
-		return nil, err
+		names = tags
 	}
 
-	slices.Sort(names)
+	const workers = 4
 
-	return slices.Compact(names), nil
+	rows := make([]Summary, len(names))
+	failures := make([]error, len(names))
+
+	var wg sync.WaitGroup
+
+	for worker := range min(workers, len(names)) {
+		wg.Go(func() {
+			for i := worker; i < len(names) && ctx.Err() == nil; i += workers {
+				info, err := c.Inspect(ctx, names[i])
+				if err == nil {
+					rows[i] = info
+				} else if !discover || !errors.Is(err, registry.ErrNotMap) {
+					failures[i] = fmt.Errorf("inspect %s: %w", names[i], err)
+				}
+			}
+		})
+	}
+
+	wg.Wait()
+
+	rows = slices.DeleteFunc(rows, func(row Summary) bool { return row.Name == "" })
+
+	return rows, errors.Join(ctx.Err(), errors.Join(failures...))
 }
 
 // Inspect reads a tag and its manifest from the same source as List.
@@ -295,6 +310,44 @@ func summarize(name, hash string, m *v1.Manifest, installed map[string]string) S
 	}
 
 	return info
+}
+
+// tags lists candidate names before checking the type of each manifest.
+func (c *Client) tags(ctx context.Context) ([]string, error) {
+	source := c.source(nil)
+
+	repo, err := c.repository(source)
+	if err != nil {
+		return nil, err
+	}
+
+	log.Ctx(ctx).Debug().
+		Str("registry", source.Registry).
+		Str("layout", source.Layout).
+		Msg("Listing map tags")
+
+	var names []string
+
+	err = repo.Tags(ctx, "", func(tags []string) error {
+		log.Ctx(ctx).Trace().
+			Int("tags", len(tags)).
+			Msg("Received tag page")
+
+		for _, tag := range tags {
+			if ValidName(tag) {
+				names = append(names, tag)
+			}
+		}
+
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	slices.Sort(names)
+
+	return slices.Compact(names), nil
 }
 
 // source follows the installed map unless the caller chose a different origin.

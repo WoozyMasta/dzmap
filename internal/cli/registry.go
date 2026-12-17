@@ -156,6 +156,8 @@ func (cmd *pullCommand) run(opts *options) int {
 		clients[target.repository] = client
 	}
 
+	var catalogErr error
+
 	if len(targets) == 0 {
 		settings := opts.Registry
 		settings.Repository = cmp.Or(settings.Repository, mapstore.DefaultRegistry)
@@ -165,10 +167,9 @@ func (cmd *pullCommand) run(opts *options) int {
 			return commandError(err)
 		}
 
-		names, err := remoteNames(ctx, client)
-		if err != nil {
-			return commandError(err)
-		}
+		var names []string
+
+		names, catalogErr = remoteNames(ctx, client)
 
 		clients[settings.Repository] = client
 		for _, name := range names {
@@ -176,7 +177,12 @@ func (cmd *pullCommand) run(opts *options) int {
 		}
 	}
 
-	return progress.transfer(ctx, clients, targets, opts.Selection.Layers)
+	transferErr := progress.transfer(ctx, clients, targets, opts.Selection.Layers)
+	if err := errors.Join(catalogErr, transferErr); err != nil {
+		return commandError(err)
+	}
+
+	return 0
 }
 
 // pullTargets validates all references and rejects conflicting origins before any I/O.
@@ -289,7 +295,7 @@ func expandMaps(args []string) ([]string, error) {
 
 // remoteNames bounds catalog discovery separately from large blob transfers.
 func remoteNames(ctx context.Context, client *mapstore.Client) ([]string, error) {
-	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 
 	log.Info().
@@ -306,8 +312,11 @@ func remoteNames(ctx context.Context, client *mapstore.Client) ([]string, error)
 
 // transfer continues after individual failures and reports them together.
 func (p *transferProgress) transfer(
-	ctx context.Context, clients map[string]*mapstore.Client, targets []pullTarget, filter string,
-) int {
+	ctx context.Context,
+	clients map[string]*mapstore.Client,
+	targets []pullTarget,
+	filter string,
+) error {
 	var failures []error
 
 	for i, target := range targets {
@@ -346,11 +355,7 @@ func (p *transferProgress) transfer(
 
 	p.stop()
 
-	if len(failures) > 0 {
-		return commandError(errors.Join(failures...))
-	}
-
-	return 0
+	return errors.Join(failures...)
 }
 
 // checkMap retains a previously selected subset unless explicitly overridden.

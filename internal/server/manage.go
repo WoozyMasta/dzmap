@@ -164,87 +164,37 @@ func (m *manager) list(ctx context.Context, w http.ResponseWriter, refresh bool)
 	_, _ = w.Write(data)
 }
 
-// discover limits concurrent manifest requests without blocking the download queue.
+// discover publishes the filtered catalog without holding the queue lock during I/O.
 func (m *manager) discover(ctx context.Context) {
-	defer func() {
-		m.mu.Lock()
-
-		m.catalog.Loading = false
-		m.scanned = time.Now()
-		m.mu.Unlock()
-	}()
-
 	timeout, cancel := context.WithTimeout(ctx, 30*time.Second)
-	names, err := m.client.List(timeout)
-
-	cancel()
-
-	if err != nil {
-		log.Error().Err(err).Msg("Failed to list map catalog")
-		m.mu.Lock()
-
-		m.catalog.Failed = true
-		m.mu.Unlock()
-
-		return
-	}
-
-	log.Debug().
-		Int("maps", len(names)).
-		Msg("Inspecting management catalog")
-
-	rows := make([]*entry, len(names))
-	for i, name := range names {
-		rows[i] = &entry{Name: name, Status: "loading"}
-	}
-
-	m.mu.Lock()
-
-	m.catalog.Maps = rows
-	m.mu.Unlock()
-
-	var wg sync.WaitGroup
-
-	const workers = 4
-
-	for worker := range min(workers, len(rows)) {
-		wg.Go(func() {
-			for i := worker; i < len(rows) && ctx.Err() == nil; i += workers {
-				m.describe(ctx, rows[i], names[i])
-			}
-		})
-	}
-
-	wg.Wait()
-}
-
-// describe isolates broken tags and never fetches a tile blob.
-func (m *manager) describe(ctx context.Context, row *entry, name string) {
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 
-	info, err := m.client.Inspect(ctx, name)
+	maps, err := m.client.Catalog(timeout)
 	if err != nil {
-		log.Warn().Err(err).Str("map", name).Msg("Failed to inspect map")
-		m.mu.Lock()
-
-		row.Status = "unavailable"
-		m.mu.Unlock()
-
-		return
+		log.Error().Err(err).Msg("Incomplete map catalog")
 	}
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	row.Summary = info
-	row.Status = "available"
+	m.catalog.Loading = false
+	m.catalog.Failed = err != nil
+	m.scanned = time.Now()
 
-	if old := m.active.Load().ByName[name]; old != nil && old.Name == name {
-		row.Status = "installed"
-		if old.Digest != info.Digest {
-			row.Status = "update"
+	active := m.active.Load()
+
+	for i := range maps {
+		info := &maps[i]
+		row := &entry{Summary: *info, Status: "available"}
+
+		if old := active.ByName[info.Name]; old != nil && old.Name == info.Name {
+			row.Status = "installed"
+			if old.Digest != info.Digest {
+				row.Status = "update"
+			}
 		}
+
+		m.catalog.Maps = append(m.catalog.Maps, row)
 	}
 }
 

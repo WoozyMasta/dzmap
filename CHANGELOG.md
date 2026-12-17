@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning][].
 ### Removed
 -->
 
+## Unreleased
+
+### Fixed
+
+* The map catalog now skips container images in the same repository,
+  so `dzmap pull` no longer reports errors after downloading all maps.
+
 ## [0.2.0][] - 2026-12-17
 
 ### Changed
