@@ -319,6 +319,11 @@ func (p *transferProgress) transfer(
 ) error {
 	var failures []error
 
+	nameWidth := 0
+	for _, target := range targets {
+		nameWidth = max(nameWidth, len(target.name))
+	}
+
 	for i, target := range targets {
 		if ctx.Err() != nil {
 			failures = append(failures, ctx.Err())
@@ -343,14 +348,17 @@ func (p *transferProgress) transfer(
 		}
 
 		if plan.Current() {
-			p.success("%s\tup to date\n", name)
+			p.success("%-*s  up to date\n", nameWidth, name)
 
 			continue
 		}
 
 		count, size := plan.DownloadSize()
 
-		p.success("%s\tinstalled %s\tblobs=%d bytes=%d\n", name, plan.Metadata().Revision, count, size)
+		p.success(
+			"%-*s  installed  %-16s  blobs=%-3d  %s\n",
+			nameWidth, name, plan.Metadata().Revision, count, mapSize(size),
+		)
 	}
 
 	p.stop()
