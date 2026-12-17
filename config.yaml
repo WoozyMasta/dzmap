@@ -142,7 +142,7 @@ maps:
 
   - name: azalea
     size: 20480
-    id: 3225634444
+    id: 2977981023
     layers:
       topographic: "25.09.24"
       satellite: "25.09.24"
