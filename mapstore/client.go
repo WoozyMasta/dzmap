@@ -25,8 +25,8 @@ import (
 )
 
 const (
-	// DefaultRegistry is the public map repository. Each tag is one world.
-	DefaultRegistry = "ghcr.io/woozymasta/dzmap-maps"
+	// DefaultRegistry stores the application and its maps.
+	DefaultRegistry = "ghcr.io/woozymasta/dzmap"
 
 	// Auto keeps the installed raster selection and defaults to Both on first use.
 	Auto = "auto"

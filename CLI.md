@@ -65,7 +65,7 @@ Build, install and serve DayZ maps with a browser viewer, WebP tiles and GeoJSON
 
 |Option|Description|Environment|Required|
 |---|---|---|---|
-|`-r`, `--registry`|Use an untagged OCI repository. Setting this enables registry lookups for builds|`$DZMAP_REGISTRY`; default mask: `saved source or ghcr.io/woozymasta/dzmap-maps`|no|
+|`-r`, `--registry`|Use an untagged OCI repository. Setting this enables registry lookups for builds|`$DZMAP_REGISTRY`; default mask: `saved source or ghcr.io/woozymasta/dzmap`|no|
 |`--registry-auth`|Read credentials from this file only|`$DZMAP_REGISTRY_AUTH`|no|
 |`--plain-http`|Use anonymous HTTP instead of HTTPS for registry transfers||no|
 
