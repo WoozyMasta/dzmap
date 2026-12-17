@@ -232,6 +232,27 @@ func TestExplicitActions(t *testing.T) {
 	}
 }
 
+// TestDefaultEnvFile checks that a local file takes precedence over service settings.
+func TestDefaultEnvFile(t *testing.T) {
+	t.Chdir(t.TempDir())
+
+	const system = "system.env"
+
+	if got := defaultEnvFile(system); got != ".env" {
+		t.Fatalf("missing system file: got %q", got)
+	}
+
+	for _, path := range []string{system, ".env"} {
+		if err := os.WriteFile(path, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		if got := defaultEnvFile(system); got != path {
+			t.Fatalf("got %q, want %q", got, path)
+		}
+	}
+}
+
 // TestEnvFiles checks automatic keys and precedence without running an application.
 func TestEnvFiles(t *testing.T) {
 	t.Chdir(t.TempDir())

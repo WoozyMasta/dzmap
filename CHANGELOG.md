@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning][].
 
 ## Unreleased
 
+### Added
+
+* Install DZMap as a systemd service with a single command.
+* The CLI falls back to `/etc/dzmap/.env`
+  when no local `.env` exists on non-Windows systems.
+
 ### Fixed
 
 * The map catalog now skips container images in the same repository,

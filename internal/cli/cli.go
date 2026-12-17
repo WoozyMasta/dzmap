@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"runtime"
 	"syscall"
 	"time"
 
@@ -164,12 +165,33 @@ func commandContext() (context.Context, context.CancelFunc) {
 	)
 }
 
+// defaultEnvFile keeps local errors visible and skips unreadable service settings.
+func defaultEnvFile(system string) string {
+	if _, err := os.Stat(".env"); !errors.Is(err, os.ErrNotExist) {
+		return ".env"
+	}
+
+	file, err := os.Open(system)
+	if err != nil {
+		return ".env"
+	}
+
+	_ = file.Close()
+
+	return system
+}
+
 // newParser configures help, completion, documentation and release metadata.
 func newParser(cmd *commands) (*flags.Parser, error) {
 	parser := flags.NewParser(cmd, parserOptions)
 	parser.Name = "dzmap"
 	parser.NamespaceDelimiter = "-"
 	parser.SetEnvPrefix("DZMAP")
+
+	if runtime.GOOS != "windows" {
+		parser.SetDotEnvFile(defaultEnvFile("/etc/dzmap/.env"))
+	}
+
 	parser.SetHelpFlagRenderStyle(flags.RenderStylePOSIX)
 	parser.SetLongDescription("Build, install and serve DayZ maps with a browser viewer, WebP tiles and GeoJSON.")
 	parser.SetVersion(version.Version)

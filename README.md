@@ -87,6 +87,28 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 > Set `DZMAP_MAPS` to a comma-separated list of [map IDs](#map-catalog)
 > or omit it and choose maps in [Manage maps][manage].
 
+### Linux with systemd
+
+The [installer](install.sh) installs the latest release,
+downloads the four official maps and starts DZMap on localhost
+with map management disabled.
+DZMap checks for map updates on startup.
+Review the script first. It runs as root.
+
+```bash
+url=https://raw.githubusercontent.com/WoozyMasta/dzmap/master/install.sh
+curl -fsSL "$url" | \
+  DZMAP_MAPS=vanilla DZMAP_CACHE_DIR=/var/lib/dzmap DZMAP_PORT=8080 bash
+```
+
+The example shows the defaults.
+Replace `vanilla` with [map IDs](#map-catalog) like `namalsk,alteria`
+or set `DZMAP_MAPS=""` for all maps.
+Use `DZMAP_BIN` for the binary path and `DZMAP_CONF` for the config directory.
+
+Set any [server variables][cli] in `/etc/dzmap/.env`
+after installation and apply changes with `sudo systemctl restart dzmap`.
+
 ## Manage maps
 
 Open [Manage maps][manage] to queue downloads
