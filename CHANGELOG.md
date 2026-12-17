@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning][].
 ### Removed
 -->
 
-## Unreleased
+## [0.2.2][] - 2026-12-17
 
 ### Changed
 
@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning][].
 
 * Versioned asset URLs prevent browsers
   from reusing outdated scripts and styles after a DZMap upgrade.
+
+[0.2.2]: https://github.com/WoozyMasta/dzmap/compare/v0.2.1...v0.2.2
 
 ## [0.2.1][] - 2026-12-17
 
