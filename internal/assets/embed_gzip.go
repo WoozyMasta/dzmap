@@ -10,5 +10,5 @@ import "embed"
 
 // files contains only the gzip files produced by make assets.
 //
-//go:embed index.html.gz manage.html.gz favicon.ico.gz static/*.css.gz static/*.js.gz
+//go:embed favicon.ico.gz static/*.css.gz static/*.js.gz
 var files embed.FS

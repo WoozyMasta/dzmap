@@ -11,6 +11,7 @@ import (
 	"image"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"slices"
 	"strconv"
@@ -20,6 +21,7 @@ import (
 	"github.com/woozymasta/dzmap/internal/assets"
 	"github.com/woozymasta/dzmap/internal/config"
 	"github.com/woozymasta/dzmap/internal/publisher"
+	"github.com/woozymasta/dzmap/internal/version"
 	"github.com/woozymasta/dzmap/mapstore"
 
 	"github.com/woozymasta/png"
@@ -84,9 +86,15 @@ func TestManaged(t *testing.T) {
 		t.Fatal("empty viewer did not expose management")
 	}
 
-	if page := call("GET", "/manage/"); page.Code != 200 ||
-		!bytes.Contains(page.Body.Bytes(), []byte("remove-map")) {
+	page := call("GET", "/manage/")
+	if page.Code != 200 || !bytes.Contains(page.Body.Bytes(), []byte("remove-map")) {
 		t.Fatal("management page missing")
+	}
+
+	for _, path := range []string{"/favicon.ico", "/static/style.css", "/static/catalog.js"} {
+		if !bytes.Contains(page.Body.Bytes(), []byte(path+"?v="+url.QueryEscape(version.Version))) {
+			t.Fatalf("management page is missing a versioned reference to %s", path)
+		}
 	}
 
 	const tile = "/maps/island-alias/topographic/0/0/0.webp"

@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -228,16 +229,7 @@ func TestViewerAssets(t *testing.T) {
 
 	index := get("/", "identity")
 
-	var suffix string
-
-	if _, rest, ok := strings.Cut(index.Body.String(), "/static/style.css?v="); ok {
-		tag, _, _ := strings.Cut(rest, `"`)
-		if tag == "" || (version.Version != "dev" && tag != version.Version) {
-			t.Fatalf("unexpected asset version %q", tag)
-		}
-
-		suffix = "?v=" + tag
-	}
+	suffix := "?v=" + url.QueryEscape(version.Version)
 
 	for path, contentType := range map[string]string{
 		"/":                   "text/html",

@@ -10,5 +10,5 @@ import "embed"
 
 // files embeds the uncompressed viewer assets.
 //
-//go:embed index.html manage.html favicon.ico static/*.css static/*.js
+//go:embed favicon.ico static/*.css static/*.js
 var files embed.FS

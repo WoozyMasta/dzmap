@@ -89,7 +89,7 @@ $(STATIC_DIR)/static/leaflet.js:
 
 assets: $(STATIC_DIR)/static/leaflet.css $(STATIC_DIR)/static/leaflet.js
 	@set -eu; cd "$(STATIC_DIR)"; \
-		for file in index.html manage.html favicon.ico static/*.css static/*.js; do \
+		for file in favicon.ico static/*.css static/*.js; do \
 			$(GZIP) -9 -n -c "$$file" > "$$file.gz"; \
 		done
 

@@ -8,10 +8,24 @@ package assets
 import (
 	_ "embed"
 	"net/http"
+	"net/url"
 	"strings"
+	"testing/fstest"
+
+	"github.com/woozymasta/dzmap/internal/version"
 
 	"github.com/vearutop/statigz"
 )
+
+// viewerHTML references the viewer's versioned assets.
+//
+//go:embed index.html
+var viewerHTML string
+
+// managementHTML is served only behind the management access policy.
+//
+//go:embed manage.html
+var managementHTML string
 
 // EmptyTile shows installation instructions on a server without maps.
 //
@@ -30,13 +44,13 @@ var TransparentTile = []byte{
 // Handler serves the viewer and its static files from a shared compression cache.
 func Handler() http.Handler {
 	static := statigz.FileServer(files, statigz.EncodeOnInit)
+	viewer := page(viewerHTML)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		cache := "public, no-cache"
+		w.Header().Set("Cache-Control", "public, no-cache")
 
 		switch r.URL.Path {
-		case "/",
-			"/static/style.css",
+		case "/static/style.css",
 			"/static/leaflet.css",
 			"/static/leaflet.js",
 			"/static/script.js",
@@ -48,7 +62,7 @@ func Handler() http.Handler {
 			// Only expose public URLs, never the underlying gzip files.
 
 		case "/favicon.ico":
-			cache = "public, max-age=86400"
+			w.Header().Set("Cache-Control", "public, max-age=86400")
 
 		default:
 			if strings.Contains(r.URL.Path, ".") || strings.HasPrefix(r.URL.Path, "/static/") {
@@ -57,25 +71,34 @@ func Handler() http.Handler {
 				return
 			}
 
-			// Serve deep links such as /utes/satellite without changing the logged URL.
-			r = r.Clone(r.Context())
-			r.URL.Path = "/"
-			r.URL.RawPath = ""
+			viewer.ServeHTTP(w, r)
+
+			return
 		}
 
-		w.Header().Set("Cache-Control", cache)
 		static.ServeHTTP(w, r)
 	})
 }
 
 // Management serves only the management document behind the server's access policy.
 func Management() http.Handler {
-	static := statigz.FileServer(files, statigz.EncodeOnInit)
+	return page(managementHTML)
+}
+
+// page resolves the build version before statigz computes the ETag and gzip body.
+func page(html string) http.Handler {
+	body := strings.ReplaceAll(html, "{{version}}", url.QueryEscape(version.Version))
+	static := statigz.FileServer(fstest.MapFS{
+		"index.html": {Data: []byte(body)},
+	}, statigz.EncodeOnInit)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		r = r.Clone(r.Context())
-		r.URL.Path = "/manage.html"
-		r.URL.RawPath = ""
+		if r.URL.Path != "/" {
+			r = r.Clone(r.Context())
+			r.URL.Path = "/"
+			r.URL.RawPath = ""
+		}
+
 		static.ServeHTTP(w, r)
 	})
 }

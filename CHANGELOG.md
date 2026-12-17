@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning][].
 
 * Go applications can now use `mapstore` without pulling in `zerolog`.
 
+### Fixed
+
+* Versioned asset URLs prevent browsers
+  from reusing outdated scripts and styles after a DZMap upgrade.
+
 ## [0.2.1][] - 2026-12-17
 
 ### Added
